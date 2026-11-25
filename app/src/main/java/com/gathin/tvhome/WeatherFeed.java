@@ -19,6 +19,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -29,9 +31,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * onResume, {@link #stop} in onPause, one request at most every 30 minutes (5 after a failure) on a short-lived
  * thread, and the last reading is kept in the launcher's preferences so the header is filled at once.
  *
- * <p>Where "local" is, in order: the city in config.xml's weather_city (or the theme's "weather_city"); the
- * TV's last known location when the location permission is granted; otherwise the place the TV's public IP
- * address points to (ipwho.is). Set weather_city to avoid the IP lookup. The place is kept for a day.
+ * <p>Where "local" is, in order: the place the owner picked in the launcher's settings (Weather.PLACE_*_KEY);
+ * the city in config.xml's weather_city (or the theme's "weather_city"); the TV's last known location when the
+ * location permission is granted; otherwise the place the TV's public IP address points to (ipwho.is). Set a
+ * place or weather_city to avoid the IP lookup, which on a TV with no location of its own often finds the internet
+ * provider's city. A looked-up place is kept for a day.
  */
 final class WeatherFeed {
     interface Listener {
@@ -69,6 +73,47 @@ final class WeatherFeed {
         this.listener = listener;
         this.language = Locale.getDefault().getLanguage();
         this.prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** One match of {@link #search}: a named place and where it is. */
+    static final class Place {
+        final String name;
+        final String region;
+        final String country;
+        final double latitude;
+        final double longitude;
+
+        Place(String name, String region, String country, double latitude, double longitude) {
+            this.name = name;
+            this.region = region;
+            this.country = country;
+            this.latitude = latitude;
+            this.longitude = longitude;
+        }
+
+        String label() {
+            return Weather.placeLabel(name, region, country);
+        }
+    }
+
+    /**
+     * Up to six places that match what the owner typed, best first, from Open-Meteo's geocoder (the same
+     * service, with no key, that finds weather_city). Blocking: call it off the main thread. An empty list
+     * means no such place; an exception means the network or the service failed.
+     */
+    static List<Place> search(String query, String language) throws Exception {
+        JSONObject geo = new JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?name="
+                + URLEncoder.encode(query.trim(), "UTF-8") + "&count=6&format=json&language=" + language));
+        JSONArray results = geo.optJSONArray("results");
+        List<Place> found = new ArrayList<>();
+        if (results == null) return found;
+        for (int i = 0; i < results.length(); i++) {
+            JSONObject r = results.getJSONObject(i);
+            if (!r.has("latitude") || !r.has("longitude")) continue;
+            found.add(new Place(r.optString("name", ""), r.optString("admin1", ""), r.optString("country", ""),
+                    r.getDouble("latitude"), r.getDouble("longitude")));
+        }
+        return found;
     }
 
     /** Shows the kept reading now, and refreshes it when it is older than 30 minutes. */
@@ -146,7 +191,22 @@ final class WeatherFeed {
     private String place(double[] out) throws Exception {
         long now = System.currentTimeMillis();
         String keyed = prefs.getString("place_key", "");
-        String key = city.isEmpty() ? "auto" : "city:" + city.toLowerCase(Locale.ROOT);
+        String key = placeKey();
+        if (Weather.hasPicked(app)) {
+            SharedPreferences choices = app.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+            try {
+                out[0] = Double.parseDouble(choices.getString(Weather.PLACE_LAT_KEY, ""));
+                out[1] = Double.parseDouble(choices.getString(Weather.PLACE_LON_KEY, ""));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            String picked = choices.getString(Weather.PLACE_NAME_KEY, "");
+            prefs.edit().putString("place_key", key).putLong("place_time", now)
+                    .putLong("place_lat", Double.doubleToLongBits(out[0]))
+                    .putLong("place_lon", Double.doubleToLongBits(out[1]))
+                    .putString("place_name", picked).apply();
+            return picked;
+        }
         if (key.equals(keyed) && now - prefs.getLong("place_time", 0) < PLACE_KEEP_MS && prefs.contains("place_lat")) {
             out[0] = Double.longBitsToDouble(prefs.getLong("place_lat", 0));
             out[1] = Double.longBitsToDouble(prefs.getLong("place_lon", 0));
@@ -176,6 +236,15 @@ final class WeatherFeed {
                 .putLong("place_lon", Double.doubleToLongBits(out[1]))
                 .putString("place_name", name).apply();
         return name;
+    }
+
+    /** Names where the weather is read: a picked place, the configured city, or the automatic lookup. */
+    private String placeKey() {
+        if (Weather.hasPicked(app)) {
+            SharedPreferences choices = app.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+            return "pick:" + choices.getString(Weather.PLACE_LAT_KEY, "") + "," + choices.getString(Weather.PLACE_LON_KEY, "");
+        }
+        return city.isEmpty() ? "auto" : "city:" + city.toLowerCase(Locale.ROOT);
     }
 
     private boolean lastKnown(double[] out) {
@@ -236,7 +305,7 @@ final class WeatherFeed {
         long time = prefs.getLong("time", 0);
         if (!Weather.fresh(time, System.currentTimeMillis()) || !prefs.contains("t")) return null;
         // A reading kept for another city must not show under this one.
-        String key = city.isEmpty() ? "auto" : "city:" + city.toLowerCase(Locale.ROOT);
+        String key = placeKey();
         if (!key.equals(prefs.getString("place_key", key))) return null;
         return new Weather(d("t"), d("f"), prefs.getInt("h", -1), d("w"), prefs.getInt("c", 3), prefs.getBoolean("d", true),
                 d("lo"), d("hi"), prefs.getString("p", ""), time);

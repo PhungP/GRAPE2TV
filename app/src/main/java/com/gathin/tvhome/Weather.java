@@ -1,6 +1,7 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import java.util.Locale;
 
@@ -12,6 +13,42 @@ final class Weather {
     static boolean enabled(Context ctx) {
         return ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY, ctx.getResources().getBoolean(R.bool.show_weather));
+    }
+
+    /**
+     * SharedPreferences keys (Config.SETTINGS_NAME) of the place the owner picked on the TV: its name and its
+     * coordinates as text. A picked place beats config.xml's weather_city and the network lookup, because a
+     * TV without a location often gets the internet provider's city, which can be far off.
+     */
+    static final String PLACE_NAME_KEY = "weather_place_name";
+    static final String PLACE_LAT_KEY = "weather_place_lat";
+    static final String PLACE_LON_KEY = "weather_place_lon";
+
+    static boolean hasPicked(Context ctx) {
+        SharedPreferences p = ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+        return p.contains(PLACE_LAT_KEY) && p.contains(PLACE_LON_KEY);
+    }
+
+    /** The picked place's name, or "" when none was picked. */
+    static String pickedName(Context ctx) {
+        return hasPicked(ctx)
+                ? ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE).getString(PLACE_NAME_KEY, "")
+                : "";
+    }
+
+    /** "Hai Phong, Vietnam": the name, then its region and country, each once and only when there. */
+    static String placeLabel(String name, String region, String country) {
+        java.util.List<String> kept = new java.util.ArrayList<>();
+        String[] parts = {name, region, country};
+        for (String part : parts) {
+            if (part == null) continue;
+            String t = part.trim();
+            if (t.isEmpty()) continue;
+            boolean seen = false;
+            for (String k : kept) if (k.equalsIgnoreCase(t)) seen = true;
+            if (!seen) kept.add(t);
+        }
+        return String.join(", ", kept);
     }
 
     static final int CLEAR = 0, PARTLY = 1, CLOUDY = 2, FOG = 3, DRIZZLE = 4, RAIN = 5, SNOW = 6, STORM = 7;

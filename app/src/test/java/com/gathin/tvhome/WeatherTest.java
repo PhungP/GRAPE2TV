@@ -61,4 +61,13 @@ public class WeatherTest {
         assertFalse(Weather.fresh(0, now));
         assertFalse(Weather.fresh(now + 1, now));   // a clock that moved back is not "fresh"
     }
+
+    @Test
+    public void placeLabelJoinsNameRegionAndCountryOnce() {
+        assertEquals("Hai Phong, Vietnam", Weather.placeLabel("Hai Phong", "Hai Phong", "Vietnam"));
+        assertEquals("Tan Lap, Phu Tho, Vietnam", Weather.placeLabel("Tan Lap", "Phu Tho", "Vietnam"));
+        assertEquals("Hanoi", Weather.placeLabel("Hanoi", "", null));
+        assertEquals("Vietnam", Weather.placeLabel(" ", null, "Vietnam"));
+        assertEquals("", Weather.placeLabel(null, null, null));
+    }
 }

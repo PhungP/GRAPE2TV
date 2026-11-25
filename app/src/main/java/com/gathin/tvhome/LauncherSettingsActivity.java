@@ -8,8 +8,14 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
+import android.text.InputType;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
@@ -41,7 +47,14 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView openOnStartChoice;
     private TextView styleChoice;
     private TextView weatherChoice;
+    private TextView weatherPlaceChoice;
     private TextView nowPlayingChoice;
+    private TextView onlineWallpaperChoice;
+    private TextView calendarChoice;
+    private TextView screensaverChoice;
+    private TextView updateChoice;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean busyUpdating;
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
@@ -53,6 +66,10 @@ public final class LauncherSettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_launcher_settings);
+        // A compact Liquid Glass card over the blurred snapshot of Home that MainActivity took as it opened this screen.
+        float density = getResources().getDisplayMetrics().density;
+        findViewById(R.id.settingsRoot).setBackground(BlurBackdrop.drawable(getResources(), BlurBackdrop.take()));
+        findViewById(R.id.settingsCard).setBackground(new LiquidGlassDrawable(26 * density, density));
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         Config config = Config.load(this);
         View reorderChoice = findViewById(R.id.reorderChoice);
@@ -155,6 +172,25 @@ public final class LauncherSettingsActivity extends Activity {
             openOnStartChoice.setVisibility(View.VISIBLE);
             openOnStartChoice.setOnClickListener(v -> showOpenOnStartPicker());
         }
+        onlineWallpaperChoice = findViewById(R.id.onlineWallpaperChoice);
+        onlineWallpaperChoice.setOnClickListener(v -> showOnlineWallpaperPicker());
+        calendarChoice = findViewById(R.id.calendarChoice);
+        calendarChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(MonthCalendarView.KEY, !MonthCalendarView.enabled(this)).apply();
+            changed();
+            refresh();
+        });
+        screensaverChoice = findViewById(R.id.screensaverChoice);
+        screensaverChoice.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                // Many TVs hide the screensaver page: say how to pick it from a computer.
+                Toast.makeText(this, R.string.screensaver_hint, Toast.LENGTH_LONG).show();
+            }
+        });
+        updateChoice = findViewById(R.id.updateChoice);
+        updateChoice.setOnClickListener(v -> checkForUpdate());
         styleChoice = findViewById(R.id.styleChoice);
         styleChoice.setOnClickListener(v -> showStylePicker());
         weatherChoice = findViewById(R.id.weatherChoice);
@@ -163,6 +199,8 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
+        weatherPlaceChoice = findViewById(R.id.weatherPlaceChoice);
+        weatherPlaceChoice.setOnClickListener(v -> showWeatherPlaceDialog(""));
         nowPlayingChoice = findViewById(R.id.nowPlayingChoice);
         nowPlayingChoice.setOnClickListener(v -> {
             if (!NowPlaying.hasAccess(this)) {
@@ -181,7 +219,9 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
-            choices.edit().remove(UiStyle.KEY).remove(Weather.KEY).remove(NowPlaying.KEY).remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
+            choices.edit().remove(UiStyle.KEY).remove(Weather.KEY).remove(Weather.PLACE_NAME_KEY).remove(Weather.PLACE_LAT_KEY)
+                    .remove(Weather.PLACE_LON_KEY).remove(NowPlaying.KEY)
+                    .remove(OnlineWallpaper.KEY).remove(MonthCalendarView.KEY).remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
@@ -201,6 +241,121 @@ public final class LauncherSettingsActivity extends Activity {
         refresh();
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refresh();   // back from the system's notification access page, say
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    private String wallpaperLabel(String id) {
+        switch (id) {
+            case OnlineWallpaper.BING: return getString(R.string.wallpaper_source_bing);
+            case OnlineWallpaper.WIKIMEDIA: return getString(R.string.wallpaper_source_wikimedia);
+            case OnlineWallpaper.PICSUM: return getString(R.string.wallpaper_source_picsum);
+            default: return getString(R.string.wallpaper_source_off);
+        }
+    }
+
+    private void showOnlineWallpaperPicker() {
+        String[] labels = new String[OnlineWallpaper.ALL.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = wallpaperLabel(OnlineWallpaper.ALL[i]);
+        int checked = java.util.Arrays.asList(OnlineWallpaper.ALL).indexOf(OnlineWallpaper.chosen(this));
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.wallpaper_source_label)
+                .setSingleChoiceItems(labels, Math.max(0, checked), (dialog, which) -> {
+                    dialog.dismiss();
+                    choices.edit().putString(OnlineWallpaper.KEY, OnlineWallpaper.ALL[which]).apply();
+                    OnlineWallpaper.invalidate(this);   // choosing a source (again) fetches a new picture
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    // ---- update from GitHub --------------------------------------------------------------------------
+
+    private void checkForUpdate() {
+        if (busyUpdating) return;
+        if (Updater.repo(this).isEmpty()) {
+            Toast.makeText(this, R.string.update_no_repo, Toast.LENGTH_LONG).show();
+            return;
+        }
+        busyUpdating = true;
+        updateChoice.setText(R.string.update_checking);
+        Updater.check(this, handler, (release, failed) -> {
+            busyUpdating = false;
+            if (isDestroyed()) return;
+            refresh();
+            if (failed) {
+                Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show();
+            } else if (release == null || !Updater.isNewer(release.version, Updater.currentVersion(this))) {
+                Toast.makeText(this, getString(R.string.update_latest, Updater.currentVersion(this)), Toast.LENGTH_LONG).show();
+            } else {
+                showUpdateDialog(release);
+            }
+        });
+    }
+
+    private void showUpdateDialog(Updater.Release release) {
+        String notes = release.notes == null ? "" : release.notes.trim();
+        if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.update_available_title, release.version))
+                .setMessage(getString(R.string.update_available_body, Updater.currentVersion(this), notes))
+                .setPositiveButton(R.string.update_download, (d, w) -> startUpdate(release))
+                .setNegativeButton(R.string.update_later, null)
+                .show();
+    }
+
+    private void startUpdate(Updater.Release release) {
+        if (!Updater.canInstall(this)) {
+            // Android's "install unknown apps" switch for this app: send the owner to it, once.
+            Toast.makeText(this, R.string.update_unknown_sources, Toast.LENGTH_LONG).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        android.net.Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(this, R.string.update_install_failed, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        busyUpdating = true;
+        updateChoice.setText(getString(R.string.update_downloading, 0));
+        Updater.download(this, release, handler, new Updater.DownloadCallback() {
+            @Override
+            public void onProgress(int percent) {
+                if (!isDestroyed()) updateChoice.setText(getString(R.string.update_downloading, percent));
+            }
+
+            @Override
+            public void onDownloaded(File apk) {
+                busyUpdating = false;
+                if (isDestroyed()) return;
+                refresh();
+                try {
+                    Updater.install(LauncherSettingsActivity.this, apk);
+                } catch (java.io.IOException | RuntimeException e) {
+                    Toast.makeText(LauncherSettingsActivity.this, R.string.update_install_failed, Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailed() {
+                busyUpdating = false;
+                if (isDestroyed()) return;
+                refresh();
+                Toast.makeText(LauncherSettingsActivity.this, R.string.update_failed, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void showStylePicker() {
@@ -326,6 +481,98 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     /**
+     * Asks for a place name for the weather. The name is looked up (Open-Meteo's geocoder) and the owner picks
+     * the right match, so the weather no longer follows the internet provider's city on a TV with no location.
+     */
+    private void showWeatherPlaceDialog(String typed) {
+        float density = getResources().getDisplayMetrics().density;
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        input.setHint(R.string.weather_place_example);
+        input.setText(typed);
+        input.setSelection(input.length());
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(R.string.weather_place_title)
+                .setMessage(R.string.weather_place_message)
+                .setPositiveButton(R.string.weather_place_search,
+                        (dialog, which) -> searchWeatherPlace(input.getText().toString().trim()))
+                .setNegativeButton(android.R.string.cancel, null);
+        if (Weather.hasPicked(this)) {
+            builder.setNeutralButton(R.string.weather_place_auto_button, (dialog, which) -> {
+                choices.edit().remove(Weather.PLACE_NAME_KEY).remove(Weather.PLACE_LAT_KEY)
+                        .remove(Weather.PLACE_LON_KEY).apply();
+                changed();
+                refresh();
+                Toast.makeText(this, R.string.weather_place_reset, Toast.LENGTH_SHORT).show();
+            });
+        }
+        AlertDialog dialog = builder.create();
+        int pad = Math.round(24 * density);
+        dialog.setView(input, pad, Math.round(8 * density), pad, 0);
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_SEARCH) return false;
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            return true;
+        });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        dialog.show();
+    }
+
+    private void searchWeatherPlace(String query) {
+        if (query.isEmpty()) {
+            Toast.makeText(this, R.string.weather_place_empty, Toast.LENGTH_SHORT).show();
+            showWeatherPlaceDialog("");
+            return;
+        }
+        Toast.makeText(this, R.string.weather_place_searching, Toast.LENGTH_SHORT).show();
+        final String language = java.util.Locale.getDefault().getLanguage();
+        Thread t = new Thread(() -> {
+            List<WeatherFeed.Place> found = null;
+            try {
+                found = WeatherFeed.search(query, language);
+            } catch (Exception e) {
+                // Offline, or the service is down: said below.
+            }
+            final List<WeatherFeed.Place> result = found;
+            handler.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (result == null) {
+                    Toast.makeText(this, R.string.weather_place_failed, Toast.LENGTH_LONG).show();
+                    showWeatherPlaceDialog(query);
+                } else if (result.isEmpty()) {
+                    Toast.makeText(this, R.string.weather_place_not_found, Toast.LENGTH_LONG).show();
+                    showWeatherPlaceDialog(query);
+                } else if (result.size() == 1) {
+                    saveWeatherPlace(result.get(0));
+                } else {
+                    String[] labels = new String[result.size()];
+                    for (int i = 0; i < labels.length; i++) labels[i] = result.get(i).label();
+                    new AlertDialog.Builder(this)
+                            .setTitle(R.string.weather_place_pick)
+                            .setItems(labels, (dialog, which) -> saveWeatherPlace(result.get(which)))
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                }
+            });
+        }, "tvhome-geocode");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void saveWeatherPlace(WeatherFeed.Place place) {
+        // Picking a place means the owner wants the weather, so it is switched on too.
+        choices.edit().putBoolean(Weather.KEY, true)
+                .putString(Weather.PLACE_NAME_KEY, place.name.isEmpty() ? place.label() : place.name)
+                .putString(Weather.PLACE_LAT_KEY, Double.toString(place.latitude))
+                .putString(Weather.PLACE_LON_KEY, Double.toString(place.longitude)).apply();
+        changed();
+        refresh();
+        Toast.makeText(this, getString(R.string.weather_place_saved, place.label()), Toast.LENGTH_LONG).show();
+    }
+
+    /**
      * A choice was saved. Home rebuilds when it next resumes because the change count moved, whether these
      * settings are left with Back or with the remote's Home button (which cancels the activity result).
      */
@@ -370,13 +617,21 @@ public final class LauncherSettingsActivity extends Activity {
         styleChoice.setText(getString(R.string.ui_style_state, styleLabel()));
         weatherChoice.setText(getString(R.string.weather_state,
                 getString(Weather.enabled(this) ? R.string.on : R.string.off)));
+        weatherPlaceChoice.setText(getString(R.string.weather_place_state, Weather.hasPicked(this)
+                ? Weather.pickedName(this) : getString(R.string.weather_place_automatic)));
         nowPlayingChoice.setText(getString(R.string.np_access_state, getString(!NowPlaying.hasAccess(this)
                 ? R.string.np_access_off : NowPlaying.enabled(this) ? R.string.on : R.string.off)));
+        onlineWallpaperChoice.setText(getString(R.string.wallpaper_source_state, wallpaperLabel(OnlineWallpaper.chosen(this))));
+        calendarChoice.setText(getString(R.string.calendar_state,
+                getString(MonthCalendarView.enabled(this) ? R.string.on : R.string.off)));
+        screensaverChoice.setText(R.string.screensaver_state);
+        if (!busyUpdating) updateChoice.setText(getString(R.string.update_check, Updater.currentVersion(this)));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
     private boolean hasOnTvChoices() {
-        return choices.contains(UiStyle.KEY) || choices.contains(Weather.KEY) || choices.contains(NowPlaying.KEY)
+        return choices.contains(OnlineWallpaper.KEY) || choices.contains(MonthCalendarView.KEY)
+                || choices.contains(UiStyle.KEY) || choices.contains(Weather.KEY) || choices.contains(Weather.PLACE_LAT_KEY) || choices.contains(NowPlaying.KEY)
                 || choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
