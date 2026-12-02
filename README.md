@@ -9,6 +9,11 @@ Read in: English · [Tiếng Việt](README.vi.md)
 GRAPE2TV is a fork of [CleanYourTV](https://github.com/Gathin23/cleanyourtv) by Gathin (MIT licence). The
 debloat scripts, themes and device notes of the original project are not included in this repository.
 
+Origin: the code in this repository was taken from the `launcher/` directory of CleanYourTV as it stood around
+2026-11-19 to 2026-11-22 (about 184 of the 226 initial files are byte-identical to that upstream snapshot; the
+exact upstream commit was not recorded). The history of this repository starts at the first GRAPE2TV commit and
+does not include the upstream history, which is at the link above.
+
 ## What this fork adds
 
 - **Local weather** in the top bar: icon, temperature, condition, city and the day's low and high. Data comes
@@ -86,5 +91,6 @@ a TV yet. Treat the first build as a test build and report problems.
 
 ## Licence
 
-MIT, see [`LICENSE`](LICENSE): Copyright (c) 2026 Gathin for CleanYourTV, plus the GRAPE2TV changes. The Outfit
+MIT, see [`LICENSE`](LICENSE): Copyright (c) 2026 Gathin for CleanYourTV; Copyright (c) 2026 Phan Kim Phụng for the
+GRAPE2TV changes. Third-party components are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). The Outfit
 typeface is under the SIL Open Font License, see `FONT-LICENSE-OFL.txt`.

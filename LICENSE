@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 Gathin
+Copyright (c) 2026 Phan Kim Phụng (modifications and additions for GRAPE2TV)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,8 +23,8 @@ SOFTWARE.
 
 ---
 
-The Outfit typeface in launcher/app/src/main/res/font/outfit.ttf is copyright
+The Outfit typeface in app/src/main/res/font/outfit.ttf is copyright
 The Outfit Project Authors and licensed under the SIL Open Font License 1.1,
-see launcher/FONT-LICENSE-OFL.txt.
+see FONT-LICENSE-OFL.txt.
 
 Modifications for GRAPE2TV: the same terms apply to the changes made in this fork.

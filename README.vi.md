@@ -81,5 +81,5 @@ lần build đầu là bản thử và báo lỗi nếu gặp.
 
 ## Giấy phép
 
-MIT, xem [`LICENSE`](LICENSE): Copyright (c) 2026 Gathin cho CleanYourTV, cùng các thay đổi của GRAPE2TV. Phông
+MIT, xem [`LICENSE`](LICENSE): Copyright (c) 2026 Gathin cho CleanYourTV; Copyright (c) 2026 Phan Kim Phụng cho các thay đổi của GRAPE2TV. Thành phần bên thứ ba xem [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Phông
 Outfit theo SIL Open Font License, xem `FONT-LICENSE-OFL.txt`.
