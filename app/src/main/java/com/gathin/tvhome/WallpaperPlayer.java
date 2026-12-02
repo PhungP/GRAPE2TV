@@ -5,6 +5,9 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.TransitionDrawable;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -41,6 +44,8 @@ final class WallpaperPlayer {
     private final ExecutorService decoder = Executors.newSingleThreadExecutor();
     private final Random random = new Random();
     private final int width;
+    /** Length of the crossfade between two pictures of a rotation; 0 (reduced motion) swaps them at once. */
+    private final int fadeMs;
     /** config wallpaper_true_color: ARGB_8888 instead of RGB_565. */
     private final Bitmap.Config bitmapConfig;
     private final int height;
@@ -67,6 +72,7 @@ final class WallpaperPlayer {
         backgroundColor = config.backgroundColor;
         files = new ArrayList<>(config.wallpapers);
         interval = config.wallpaperRotationMinutes * 60_000L;
+        fadeMs = config.reducedMotion ? 0 : 700;
         bitmapConfig = config.wallpaperTrueColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         // The dim is painted into the picture (decode), so no full-screen shade layer is drawn on every frame.
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
@@ -192,7 +198,7 @@ final class WallpaperPlayer {
                     update();
                     return;
                 }
-                show(bitmap);
+                show(bitmap, true);
                 displayed = next.getName();
                 showCaption(true);
                 if (!displayed.equals(previous) || changed == 0) {
@@ -265,14 +271,39 @@ final class WallpaperPlayer {
         return key.toString();
     }
 
-    /** Puts a picture on screen and releases the previous one after a frame has drawn the new one. */
+    /** Puts a picture on screen (no fade: Home's first frame) and releases the previous one after a frame has drawn it. */
     private void show(Bitmap bitmap) {
+        show(bitmap, false);
+    }
+
+    /**
+     * With {@code fade} the new picture fades in over the old one, which stays fully drawn underneath, so there is
+     * never a dark frame between them. Both bitmaps live for the fade only.
+     */
+    private void show(Bitmap bitmap, boolean fade) {
         Bitmap old = current;
         current = bitmap;
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
+        Drawable from = image.getDrawable();
+        if (fade && fadeMs > 0 && from != null && old != null && old != bitmap) {
+            TransitionDrawable transition = new TransitionDrawable(new Drawable[]{
+                    from, new BitmapDrawable(root.getResources(), bitmap)});
+            image.setImageDrawable(transition);
+            transition.startTransition(fadeMs);
+            // Once faded in, drop the two-layer drawable for the plain picture (the same pixels, so no flicker).
+            image.postDelayed(() -> {
+                if (current == bitmap) image.setImageBitmap(bitmap);
+            }, fadeMs + 60L);
+            image.postDelayed(() -> {
+                if (old != current) old.recycle();
+            }, fadeMs + 600L);
+            return;
+        }
         image.setImageBitmap(bitmap);
-        if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+        if (old != null && old != bitmap) image.postDelayed(() -> {
+            if (old != current) old.recycle();
+        }, 500);
     }
 
     private Bitmap decode(File file) {

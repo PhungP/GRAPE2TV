@@ -719,6 +719,17 @@ final class Config {
             wallpaper = chosen.isEmpty() ? null : chosen.get(0);
             wallpaperEnabled = !chosen.isEmpty();
         }
+        // The owner's own library (pictures sent from a phone) rotates in place of the theme's wallpaper when
+        // switched on, and only then: with it off nothing changes.
+        if (WallpaperLibrary.active(ctx)) {
+            List<File> mine = WallpaperLibrary.images(ctx);
+            wallpapers.clear();
+            wallpapers.addAll(mine);
+            wallpaper = mine.get(0);
+            wallpaperEnabled = true;
+            rotationMinutes = WallpaperLibrary.interval(ctx);
+            wallpaperOrder = WallpaperLibrary.order(ctx);
+        }
         // A festive skin comes only from a theme; config.xml has no festival. seasonal_skin names one the same way
         // but launchers before it ignore the key, so a theme can carry it without older ones showing the diya skin.
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),

@@ -2795,6 +2795,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** The online wallpaper's picture, between the plain colour and the sky: only when a source is chosen. */
     private void setUpOnlineWallpaper() {
+        // The rotating library owns the background while it is on.
+        if (WallpaperLibrary.active(this)) return;
         if (OnlineWallpaper.OFF.equals(OnlineWallpaper.chosen(this))) return;
         onlineWallpaper = new ImageView(this);
         onlineWallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);

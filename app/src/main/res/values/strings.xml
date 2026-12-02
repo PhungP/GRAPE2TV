@@ -253,4 +253,21 @@
     <string name="about_fork">A fork of CleanYourTV by Gathin (MIT)</string>
     <string name="about_developer" translatable="false">Developer: Phan Kim Phụng</string>
     <string name="about_copyright" translatable="false">© 2026 Gathin (CleanYourTV, MIT) · © 2026 Phan Kim Phụng (GRAPE2TV changes)</string>
+    <string name="rotation_label">Rotating wallpaper (your photos)</string>
+    <string name="rotate_state">Automatic rotation: %1$s</string>
+    <string name="rotate_interval_state">Change every: %1$d minutes</string>
+    <string name="rotate_order_state">Order: %1$s</string>
+    <string name="rotate_order_random">Random</string>
+    <string name="rotate_order_sequential">In sequence</string>
+    <string name="rotate_now">Change wallpaper now</string>
+    <string name="rotate_add">Add photos from phone (QR code)…</string>
+    <string name="rotate_clear">Delete all photos (%1$d)</string>
+    <string name="rotate_clear_confirm">Delete all %1$d photos in the wallpaper library? This cannot be undone.</string>
+    <string name="rotate_cleared">Library emptied</string>
+    <string name="rotate_empty">Add at least one photo first</string>
+    <string name="rotate_one_photo">Only one photo: there is nothing to rotate to yet</string>
+    <string name="library_upload_title">Add photos to the library</string>
+    <string name="library_steps">Connect your phone to the same Wi-Fi, scan the code, then choose one or more photos. You can close this when you are done.</string>
+    <string name="library_received">Received: %1$d</string>
+    <string name="done">Done</string>
 </resources>

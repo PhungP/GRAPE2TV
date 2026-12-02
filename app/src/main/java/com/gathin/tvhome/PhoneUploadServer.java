@@ -33,14 +33,29 @@ final class PhoneUploadServer {
         void onUploaded();
     }
 
+    /** The single picture to replace, or null in library mode. */
     private final File dest;
+    /** Library mode: every picture is added to this folder (up to {@link #LIBRARY_MAX} of them). */
+    private final File library;
+    static final int LIBRARY_MAX = 100;
+    private static final long LIBRARY_BYTES = 10L * 1024 * 1024;   // what WallpaperRotation.images accepts
     private final Listener listener;
     private final String token;
     private ServerSocket server;
     private volatile boolean running;
 
     PhoneUploadServer(File dest, Listener listener) {
+        this(dest, null, listener);
+    }
+
+    /** Library mode: the phone may send several pictures, each saved as a new file in {@code library}. */
+    static PhoneUploadServer forLibrary(File library, Listener listener) {
+        return new PhoneUploadServer(null, library, listener);
+    }
+
+    private PhoneUploadServer(File dest, File library, Listener listener) {
         this.dest = dest;
+        this.library = library;
         this.listener = listener;
         byte[] raw = new byte[5];
         new SecureRandom().nextBytes(raw);
@@ -134,8 +149,10 @@ final class PhoneUploadServer {
             if (path.equals("/" + token) && method.equals("GET")) {
                 respond(out, 200, "text/html; charset=utf-8", page());
             } else if (path.equals("/" + token + "/up") && method.equals("POST")) {
-                if (length <= 0 || length > MAX_BYTES) {
+                if (length <= 0 || length > (library != null ? LIBRARY_BYTES : MAX_BYTES)) {
                     respond(out, 413, "text/plain; charset=utf-8", "Too large");
+                } else if (library != null && WallpaperRotation.images(library).size() >= LIBRARY_MAX) {
+                    respond(out, 507, "text/plain; charset=utf-8", "Full");
                 } else if (receive(in, length)) {
                     respond(out, 200, "text/plain; charset=utf-8", "OK");
                     listener.onUploaded();
@@ -149,7 +166,8 @@ final class PhoneUploadServer {
     }
 
     private boolean receive(InputStream in, long length) throws IOException {
-        File part = new File(dest.getPath() + ".upload");
+        File target = dest != null ? dest : new File(library, "w" + System.currentTimeMillis() + ".jpg");
+        File part = new File(target.getPath() + ".upload");
         File dir = part.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) return false;
         long left = length;
@@ -168,7 +186,7 @@ final class PhoneUploadServer {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(part.getPath(), o);
-        if (o.outWidth <= 0 || o.outHeight <= 0 || !part.renameTo(dest)) {
+        if (o.outWidth <= 0 || o.outHeight <= 0 || !part.renameTo(target)) {
             part.delete();
             return false;
         }
@@ -198,6 +216,7 @@ final class PhoneUploadServer {
 
     /** The page the phone sees: one button to pick a photo, which is sent as it is. */
     private String page() {
+        if (library != null) return libraryPage();
         return "<!doctype html><html><head><meta charset=utf-8>"
                 + "<meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<title>GRAPE2TV</title><style>"
@@ -214,5 +233,35 @@ final class PhoneUploadServer {
                 + "fetch('/" + token + "/up',{method:'POST',body:x}).then(function(r){"
                 + "s.textContent=r.ok?'✓ Đã gửi lên TV / Sent to the TV':'✗ Lỗi / Failed ('+r.status+')'})"
                 + ".catch(function(){s.textContent='✗ Lỗi / Failed'})};</script></body></html>";
+    }
+
+    /**
+     * Library page: several photos at once. Each is shrunk in the phone's browser to at most 3840 pixels on its long
+     * side (a 4K TV needs no more), so a big photo is a few hundred KB over Wi-Fi and stays under the TV's size
+     * limit; if the browser cannot do that, the original is sent. Photos go one after another.
+     */
+    private String libraryPage() {
+        return "<!doctype html><html><head><meta charset=utf-8>"
+                + "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                + "<title>GRAPE2TV</title><style>"
+                + "body{margin:0;font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:36px 20px}"
+                + "h1{font-size:22px;margin:0 0 6px}p{color:#aab;margin:6px 0 26px}"
+                + "label{display:inline-block;background:#2D9CDB;color:#fff;font-size:18px;padding:16px 28px;border-radius:14px}"
+                + "input{display:none}#s{margin-top:24px;font-size:16px;line-height:1.6}"
+                + "</style></head><body><h1>GRAPE2TV</h1><p>Thêm ảnh vào thư viện hình nền · Add photos to the wallpaper library</p>"
+                + "<label>📷 Chọn nhiều ảnh / Choose photos<input id=f type=file accept='image/*' multiple></label>"
+                + "<div id=s></div>"
+                + "<script>var f=document.getElementById('f'),s=document.getElementById('s');"
+                + "function shrink(x){return new Promise(function(ok){try{var u=URL.createObjectURL(x),i=new Image();"
+                + "i.onload=function(){var m=3840,k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');"
+                + "c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);"
+                + "c.toBlob(function(b){URL.revokeObjectURL(u);ok(b||x)},'image/jpeg',0.88)};"
+                + "i.onerror=function(){ok(x)};i.src=u}catch(e){ok(x)}})}"
+                + "f.onchange=async function(){var a=Array.prototype.slice.call(f.files),n=0,bad=0;"
+                + "for(var j=0;j<a.length;j++){s.textContent='Đang gửi / Sending '+(j+1)+'/'+a.length+'…';"
+                + "try{var b=await shrink(a[j]);var r=await fetch('/" + token + "/up',{method:'POST',body:b});"
+                + "if(r.ok)n++;else bad++;if(r.status==507){s.textContent='✗ Thư viện đầy / Library full';return}}catch(e){bad++}}"
+                + "s.textContent='✓ '+n+' ảnh đã gửi / sent'+(bad?(' · ✗ '+bad+' lỗi / failed'):'');f.value=''};"
+                + "</script></body></html>";
     }
 }

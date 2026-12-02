@@ -79,6 +79,13 @@
         <TextView android:id="@+id/wallpaperTvChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/wallpaperGalleryChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/wallpaperPhoneChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView style="@style/SettingsLabel" android:text="@string/rotation_label" />
+        <TextView android:id="@+id/rotateChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/rotateIntervalChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/rotateOrderChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/rotateNowChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/rotateAddChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/rotateClearChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <TextView android:id="@+id/hdrWidgets" style="@style/SettingsGroup" android:text="@string/group_widgets" />

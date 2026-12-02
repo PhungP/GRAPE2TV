@@ -219,4 +219,21 @@
     <string name="about_title">Giới thiệu</string>
     <string name="about_credits">Chỉ đạo nghệ thuật và tài trợ chính: Ngọc Nho</string>
     <string name="about_fork">Bản phát triển từ CleanYourTV của Gathin (MIT)</string>
+    <string name="rotation_label">Hình nền tự đổi (ảnh của bạn)</string>
+    <string name="rotate_state">Tự động đổi hình nền: %1$s</string>
+    <string name="rotate_interval_state">Đổi sau mỗi: %1$d phút</string>
+    <string name="rotate_order_state">Thứ tự: %1$s</string>
+    <string name="rotate_order_random">Ngẫu nhiên</string>
+    <string name="rotate_order_sequential">Lần lượt</string>
+    <string name="rotate_now">Đổi hình nền ngay</string>
+    <string name="rotate_add">Thêm ảnh từ điện thoại (mã QR)…</string>
+    <string name="rotate_clear">Xóa toàn bộ ảnh (%1$d)</string>
+    <string name="rotate_clear_confirm">Xóa toàn bộ %1$d ảnh trong thư viện hình nền? Không thể hoàn tác.</string>
+    <string name="rotate_cleared">Đã xóa thư viện</string>
+    <string name="rotate_empty">Hãy thêm ít nhất một ảnh trước</string>
+    <string name="rotate_one_photo">Mới có một ảnh: chưa có ảnh nào để đổi sang</string>
+    <string name="library_upload_title">Thêm ảnh vào thư viện</string>
+    <string name="library_steps">Kết nối điện thoại cùng Wi-Fi, quét mã rồi chọn một hoặc nhiều ảnh. Xong thì đóng hộp thoại này.</string>
+    <string name="library_received">Đã nhận: %1$d</string>
+    <string name="done">Xong</string>
 </resources>

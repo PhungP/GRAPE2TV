@@ -62,6 +62,7 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView nowPlayingChoice;
     private TextView onlineWallpaperChoice;
     private TextView wallpaperQualityChoice;
+    private TextView rotateChoice;
     private TextView calendarChoice;
     private TextView screensaverChoice;
     private TextView updateChoice;
@@ -223,6 +224,63 @@ public final class LauncherSettingsActivity extends Activity {
                 new Intent(this, WallpaperGalleryActivity.class)
                         .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_ONLINE), REQUEST_GALLERY));
         findViewById(R.id.wallpaperPhoneChoice).setOnClickListener(v -> QrDialogs.phoneUpload(this, this::wallpaperPicked));
+        rotateChoice = findViewById(R.id.rotateChoice);
+        rotateChoice.setOnClickListener(v -> {
+            boolean on = !WallpaperLibrary.rotateOn(this);
+            if (on && WallpaperLibrary.images(this).isEmpty()) {
+                Toast.makeText(this, R.string.rotate_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            choices.edit().putBoolean(WallpaperLibrary.ROTATE_KEY, on).apply();
+            changed();
+            refresh();
+        });
+        findViewById(R.id.rotateIntervalChoice).setOnClickListener(v -> {
+            choices.edit().putInt(WallpaperLibrary.INTERVAL_KEY,
+                    WallpaperLibrary.nextInterval(WallpaperLibrary.interval(this))).apply();
+            changed();
+            refresh();
+        });
+        findViewById(R.id.rotateOrderChoice).setOnClickListener(v -> {
+            boolean shuffle = WallpaperRotation.ORDER_SHUFFLE.equals(WallpaperLibrary.order(this));
+            choices.edit().putString(WallpaperLibrary.ORDER_KEY,
+                    shuffle ? WallpaperRotation.ORDER_SEQUENTIAL : WallpaperRotation.ORDER_SHUFFLE).apply();
+            changed();
+            refresh();
+        });
+        findViewById(R.id.rotateNowChoice).setOnClickListener(v -> {
+            int count = WallpaperLibrary.images(this).size();
+            if (!WallpaperLibrary.rotateOn(this) || count == 0) {
+                Toast.makeText(this, R.string.rotate_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (count == 1) {
+                Toast.makeText(this, R.string.rotate_one_photo, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            WallpaperLibrary.changeNow(this);
+            changed();
+            Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.rotateAddChoice).setOnClickListener(v -> QrDialogs.libraryUpload(this, () -> {
+            changed();
+            refresh();
+        }));
+        findViewById(R.id.rotateClearChoice).setOnClickListener(v -> {
+            int count = WallpaperLibrary.images(this).size();
+            if (count == 0) return;
+            new android.app.AlertDialog.Builder(this)
+                    .setMessage(getString(R.string.rotate_clear_confirm, count))
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        WallpaperLibrary.clear(this);
+                        choices.edit().putBoolean(WallpaperLibrary.ROTATE_KEY, false).apply();
+                        changed();
+                        Toast.makeText(this, R.string.rotate_cleared, Toast.LENGTH_SHORT).show();
+                        refresh();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        });
         findViewById(R.id.aboutChoice).setOnClickListener(v -> QrDialogs.about(this));
         updateChoice = findViewById(R.id.updateChoice);
         updateChoice.setOnClickListener(v -> checkForUpdate());
@@ -746,6 +804,21 @@ public final class LauncherSettingsActivity extends Activity {
         ((TextView) findViewById(R.id.wallpaperTvChoice)).setText(R.string.wallpaper_tv_row);
         ((TextView) findViewById(R.id.wallpaperGalleryChoice)).setText(R.string.wallpaper_gallery_row);
         ((TextView) findViewById(R.id.wallpaperPhoneChoice)).setText(R.string.wallpaper_phone_row);
+        int libraryCount = WallpaperLibrary.images(this).size();
+        boolean rotating = WallpaperLibrary.rotateOn(this) && libraryCount > 0;
+        rotateChoice.setText(getString(R.string.rotate_state, getString(rotating ? R.string.on : R.string.off)));
+        ((TextView) findViewById(R.id.rotateIntervalChoice)).setText(
+                getString(R.string.rotate_interval_state, WallpaperLibrary.interval(this)));
+        ((TextView) findViewById(R.id.rotateOrderChoice)).setText(getString(R.string.rotate_order_state,
+                getString(WallpaperRotation.ORDER_SEQUENTIAL.equals(WallpaperLibrary.order(this))
+                        ? R.string.rotate_order_sequential : R.string.rotate_order_random)));
+        ((TextView) findViewById(R.id.rotateNowChoice)).setText(R.string.rotate_now);
+        ((TextView) findViewById(R.id.rotateAddChoice)).setText(R.string.rotate_add);
+        ((TextView) findViewById(R.id.rotateClearChoice)).setText(getString(R.string.rotate_clear, libraryCount));
+        for (int id : new int[]{R.id.rotateIntervalChoice, R.id.rotateOrderChoice, R.id.rotateNowChoice}) {
+            findViewById(id).setAlpha(rotating ? 1f : 0.5f);
+        }
+        findViewById(R.id.rotateClearChoice).setAlpha(libraryCount > 0 ? 1f : 0.5f);
         ((TextView) findViewById(R.id.aboutChoice)).setText(R.string.about_row);
         calendarChoice.setText(getString(R.string.calendar_state,
                 getString(MonthCalendarView.enabled(this) ? R.string.on : R.string.off)));
@@ -755,7 +828,7 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     private boolean hasOnTvChoices() {
-        return choices.contains(OnlineWallpaper.KEY) || choices.contains(OnlineWallpaper.QUALITY_KEY) || choices.contains(MonthCalendarView.KEY)
+        return choices.contains(OnlineWallpaper.KEY) || choices.contains(WallpaperLibrary.ROTATE_KEY) || choices.contains(WallpaperLibrary.INTERVAL_KEY) || choices.contains(WallpaperLibrary.ORDER_KEY) || choices.contains(OnlineWallpaper.QUALITY_KEY) || choices.contains(MonthCalendarView.KEY)
                 || choices.contains(UiStyle.KEY) || choices.contains(Weather.KEY) || choices.contains(Weather.PLACE_LAT_KEY) || choices.contains(NowPlaying.KEY)
                 || choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
