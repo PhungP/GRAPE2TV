@@ -108,7 +108,9 @@ final class QrDialogs {
         }
         box.addView(line(activity, REPO_URL, 14, 0xFF74C7FF));
         box.addView(line(activity, activity.getString(R.string.about_credits), 15, 0xFFFFFFFF));
+        box.addView(line(activity, activity.getString(R.string.about_developer), 15, 0xFFFFFFFF));
         box.addView(line(activity, activity.getString(R.string.about_fork), 12, 0xFFACB8C1));
+        box.addView(line(activity, activity.getString(R.string.about_copyright), 12, 0xFFACB8C1));
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.about_title)
                 .setView(box)
