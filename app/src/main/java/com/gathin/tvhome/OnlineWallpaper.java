@@ -25,11 +25,16 @@ import java.util.regex.Pattern;
 final class OnlineWallpaper {
     static final String KEY = "wallpaper_source";
     static final String OFF = "off", BING = "bing", WIKIMEDIA = "wikimedia", PICSUM = "picsum";
+    /** A picture the owner picked (TV storage, phone upload or the online gallery): kept as it is, never refreshed. */
+    static final String CUSTOM = "custom";
     static final String[] ALL = {OFF, BING, WIKIMEDIA, PICSUM};
+    /** SharedPreferences key: "fhd" or "4k", the size asked of the online sources and the gallery. */
+    static final String QUALITY_KEY = "wallpaper_quality";
+    static final String FHD = "fhd", UHD = "4k";
 
     private static final String META = "online_wallpaper";
     private static final long REFRESH_MS = 24L * 60 * 60 * 1000;
-    private static final long MAX_BYTES = 14L * 1024 * 1024;
+    private static final long MAX_BYTES = 40L * 1024 * 1024;
     private static final Pattern THUMB_WIDTH = Pattern.compile("/\\d+px-");
 
     private OnlineWallpaper() {
@@ -38,12 +43,78 @@ final class OnlineWallpaper {
     static String normalize(String value) {
         if (value != null) {
             for (String id : ALL) if (id.equalsIgnoreCase(value.trim())) return id;
+            if (CUSTOM.equalsIgnoreCase(value.trim())) return CUSTOM;
         }
         return OFF;
     }
 
     static String chosen(Context context) {
         return normalize(context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE).getString(KEY, OFF));
+    }
+
+    static boolean is4k(Context context) {
+        return UHD.equals(context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
+                .getString(QUALITY_KEY, FHD));
+    }
+
+    /** A picture the owner picked is now the wallpaper (the file was already written). */
+    static void useCustom(Context context) {
+        context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE).edit()
+                .putString(KEY, CUSTOM)
+                .putLong(Config.SETTINGS_REVISION_KEY, context.getSharedPreferences(Config.SETTINGS_NAME,
+                        Context.MODE_PRIVATE).getLong(Config.SETTINGS_REVISION_KEY, 0) + 1).apply();
+        context.getSharedPreferences(META, Context.MODE_PRIVATE).edit()
+                .putString("source", CUSTOM).putLong("time", System.currentTimeMillis()).apply();
+    }
+
+    /**
+     * Saves a picture the owner picked (TV storage) as the wallpaper. Written whole or not at all, and it must
+     * decode as an image. Call from a background thread; true when the wallpaper was replaced.
+     */
+    static boolean importStream(Context context, java.io.InputStream in) {
+        File dest = file(context);
+        File part = new File(dest.getPath() + ".import");
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(part)) {
+            byte[] buf = new byte[16384];
+            long total = 0;
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                total += n;
+                if (total > MAX_BYTES) throw new IOException("file too large");
+                out.write(buf, 0, n);
+            }
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(part.getPath(), o);
+            if (o.outWidth <= 0 || !part.renameTo(dest)) {
+                part.delete();
+                return false;
+            }
+            useCustom(context);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            part.delete();
+            return false;
+        }
+    }
+
+    /** Downloads one gallery picture at the chosen size as the wallpaper; call from a background thread. */
+    static boolean downloadCustom(Context context, String url) {
+        try {
+            File dest = file(context);
+            Net.download(url, dest, MAX_BYTES, null);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(dest.getPath(), o);
+            if (o.outWidth <= 0) {
+                dest.delete();
+                return false;
+            }
+            useCustom(context);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
     }
 
     static File file(Context context) {
@@ -56,6 +127,7 @@ final class OnlineWallpaper {
     }
 
     static boolean needsRefresh(Context context, String source) {
+        if (CUSTOM.equals(source)) return false;
         if (OFF.equals(source) || !file(context).isFile()) return !OFF.equals(source);
         SharedPreferences meta = context.getSharedPreferences(META, Context.MODE_PRIVATE);
         long age = System.currentTimeMillis() - meta.getLong("time", 0);
@@ -70,7 +142,7 @@ final class OnlineWallpaper {
         Thread t = new Thread(() -> {
             try {
                 File dest = file(app);
-                Net.download(imageUrl(source), dest, MAX_BYTES, null);
+                Net.download(imageUrl(source, is4k(app)), dest, MAX_BYTES, null);
                 BitmapFactory.Options o = new BitmapFactory.Options();
                 o.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(dest.getPath(), o);
@@ -120,12 +192,13 @@ final class OnlineWallpaper {
 
     // ---- the three sources ---------------------------------------------------------------------
 
-    private static String imageUrl(String source) throws Exception {
+    private static String imageUrl(String source, boolean uhd) throws Exception {
         switch (source) {
             case BING: {
                 JSONObject root = new JSONObject(Net.getString(
                         "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US", "application/json"));
                 String path = root.getJSONArray("images").getJSONObject(0).getString("url");
+                if (uhd) path = path.replaceAll("_\\d+x\\d+\\.jpg", "_UHD.jpg");
                 return path.startsWith("http") ? path : "https://www.bing.com" + path;
             }
             case WIKIMEDIA: {
@@ -134,7 +207,7 @@ final class OnlineWallpaper {
                 for (int back = 0; back < 3; back++) {
                     LocalDate d = day.minusDays(back);
                     try {
-                        String url = wikimediaPicture(Net.getString(String.format(Locale.ROOT,
+                        String url = wikimediaPicture(uhd, Net.getString(String.format(Locale.ROOT,
                                 "https://api.wikimedia.org/feed/v1/wikipedia/en/featured/%04d/%02d/%02d",
                                 d.getYear(), d.getMonthValue(), d.getDayOfMonth()), "application/json"));
                         if (url != null) return url;
@@ -145,17 +218,17 @@ final class OnlineWallpaper {
                 throw new IOException("no Wikimedia picture");
             }
             default:
-                return "https://picsum.photos/1920/1080.jpg";
+                return uhd ? "https://picsum.photos/3840/2160.jpg" : "https://picsum.photos/1920/1080.jpg";
         }
     }
 
-    private static String wikimediaPicture(String json) throws Exception {
+    private static String wikimediaPicture(boolean uhd, String json) throws Exception {
         JSONObject image = new JSONObject(json).optJSONObject("image");
         if (image == null) return null;
         JSONObject thumb = image.optJSONObject("thumbnail");
         if (thumb != null && thumb.optString("source").startsWith("https://")) {
             // The feed gives a small thumbnail; the same URL with a wider size is the 1920 px rendition.
-            return THUMB_WIDTH.matcher(thumb.getString("source")).replaceFirst("/1920px-");
+            return THUMB_WIDTH.matcher(thumb.getString("source")).replaceFirst(uhd ? "/3840px-" : "/1920px-");
         }
         return null;
     }

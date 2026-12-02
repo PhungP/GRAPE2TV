@@ -2833,6 +2833,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (intent != null && intent.getComponent() != null
                 && LauncherSettingsActivity.class.getName().equals(intent.getComponent().getClassName())) {
             BlurBackdrop.capture(this);
+            View gear = findViewById(R.id.btnSettings);
+            if (gear != null && gear.getWidth() > 0) LauncherSettingsActivity.anchorTo(gear, getWindow().getDecorView());
         }
         super.startActivityForResult(intent, requestCode, options);
     }

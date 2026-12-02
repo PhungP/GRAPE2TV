@@ -1,19 +1,18 @@
-# GRAPE2TV 1.1.2
+# GRAPE2TV 1.2.0
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Sửa lỗi build:** hai hàm `showWallpaperPicker()` trùng tên trong `LauncherSettingsActivity` làm build APK thất bại. Hàm chọn nguồn hình nền online nay có tên `showOnlineWallpaperPicker()`.
-- **Thanh trên cùng:** thời tiết, nhạc đang phát, Wi-Fi và Cài đặt nay nằm sát mép trên màn hình, ngang hàng với đồng hồ, không còn bị đẩy xuống dưới lịch tháng.
-- **Gọn hơn:** bỏ dòng chào ("Xin chào") và dòng thứ/ngày cạnh đồng hồ. Bật lại bằng `show_greeting` và `show_date` trong `config.xml`.
-- **Nút Wi-Fi chỉ còn icon**, không còn tên mạng hay chữ "Mất mạng". Màu icon cho biết trạng thái: xanh là có mạng, cam là mạng không ra internet, đỏ là mất mạng (`wifi_icon_only`, `wifi_status_color`, `wifi_status_warnings`).
-- **Icon mới:** chùm nho xanh cách điệu (icon thường, adaptive icon và banner TV).
-- **Chọn địa điểm thời tiết:** Cài đặt launcher có thêm dòng "Địa điểm thời tiết". Nhập tên thành phố hoặc địa danh, chọn kết quả đúng; app lưu tọa độ nên không còn đoán theo IP của nhà mạng (TV không có định vị thường bị sai). Có nút "Tự động" để quay lại như cũ.
+- **Cài đặt gọn hơn:** menu Cài đặt launcher thu nhỏ, nằm ở góc trên bên phải ngay dưới bánh răng, chia thành 5 nhóm gập được: Giao diện, Hình nền, Tiện ích, Hệ thống, Thông tin & cập nhật. Giao diện Sony Xperia cũng đổi luôn kiểu khung cài đặt.
+- **Hình nền từ bộ nhớ TV:** chọn ảnh bằng trình chọn tệp của hệ thống; TV nào không có thì app tự liệt kê ảnh trong máy.
+- **Hình nền đẹp từ internet:** thư viện 12 ảnh phong cảnh miễn phí (Lorem Picsum, giấy phép Unsplash), chọn Full HD hoặc 4K. Bing, Wikimedia và Picsum hằng ngày cũng theo kích thước này.
+- **Tải ảnh từ điện thoại:** TV hiện mã QR; điện thoại cùng Wi-Fi quét mã, chọn ảnh là thành hình nền. Dịch vụ nhận ảnh chỉ chạy khi hộp thoại đang mở và có mã ngẫu nhiên trong địa chỉ.
+- **Giới thiệu:** thông tin ứng dụng, link https://github.com/PhungP/GRAPE2TV (kèm mã QR), "Chỉ đạo nghệ thuật và tài trợ chính: Ngọc Nho".
 
 ## Nâng cấp
 
-- Phiên bản `1.1.2`, `versionCode` 4.
+- Phiên bản `1.2.0`, `versionCode` 5.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -22,14 +21,13 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **Build fix:** two methods named `showWallpaperPicker()` in `LauncherSettingsActivity` broke the APK build. The online-wallpaper source picker is now `showOnlineWallpaperPicker()`.
-- **Top bar:** weather, now playing, Wi-Fi and Settings now sit at the top edge of the screen, level with the clock, instead of below the month calendar.
-- **Cleaner header:** the greeting ("Hello") and the weekday/date text beside the clock are gone. Bring them back with `show_greeting` and `show_date` in `config.xml`.
-- **Wi-Fi button is icon-only:** no network name or "Offline" text. The icon colour shows the state: green online, orange connected without internet, red offline (`wifi_icon_only`, `wifi_status_color`, `wifi_status_warnings`).
-- **New icon:** a stylised green grape bunch (launcher icon, adaptive icon and TV banner).
-- **Weather location picker:** Launcher settings has a new "Weather location" row. Type a city or place name and choose the right match; the coordinates are kept, so the weather no longer follows the internet provider's city (common on TVs with no location). "Automatic" restores the old behaviour.
+- **Tidier settings:** Launcher settings is smaller, sits at the top right just under the gear, and is split into five collapsible groups: Appearance, Wallpaper, Widgets, System, About & updates. The Sony Xperia style also restyles the settings card.
+- **Wallpaper from TV storage:** pick a picture with the system file picker; TVs without one get an in-app list of the pictures on the device.
+- **Free pictures from the internet:** a gallery of 12 free landscape photos (Lorem Picsum, Unsplash licence) in Full HD or 4K. Bing, Wikimedia and the daily Picsum photo follow the same size.
+- **Upload from phone:** the TV shows a QR code; a phone on the same Wi-Fi scans it, picks a photo and it becomes the wallpaper. The upload service runs only while the dialog is open and the address carries a random code.
+- **About:** app info, https://github.com/PhungP/GRAPE2TV (with a QR code), "Art direction and main sponsor: Ngọc Nho".
 
 ## Upgrade
 
-- Version `1.1.2`, `versionCode` 4.
+- Version `1.2.0`, `versionCode` 5.
 - Sign with the same keystore as the previous build so it installs over it.

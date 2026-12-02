@@ -32,6 +32,17 @@ public final class LauncherSettingsActivity extends Activity {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale
     }
 
+    /** Where the gear is (set by Home as it opens this screen): the card hangs under it, at the right edge. */
+    private static int anchorBottomPx = -1, anchorEndPx = -1;
+
+    static void anchorTo(View gear, View home) {
+        int[] g = new int[2], h = new int[2];
+        gear.getLocationOnScreen(g);
+        home.getLocationOnScreen(h);
+        anchorBottomPx = g[1] + gear.getHeight() + Math.round(6 * gear.getResources().getDisplayMetrics().density);
+        anchorEndPx = Math.max(0, home.getWidth() - (g[0] - h[0] + gear.getWidth()));
+    }
+
     static final String EXTRA_REORDER = "com.gathin.tvhome.extra.REORDER_FROM_SETTINGS";
     private SharedPreferences choices;
     private final TextView[] columnChoices = new TextView[4];
@@ -50,6 +61,7 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView weatherPlaceChoice;
     private TextView nowPlayingChoice;
     private TextView onlineWallpaperChoice;
+    private TextView wallpaperQualityChoice;
     private TextView calendarChoice;
     private TextView screensaverChoice;
     private TextView updateChoice;
@@ -69,7 +81,16 @@ public final class LauncherSettingsActivity extends Activity {
         // A compact Liquid Glass card over the blurred snapshot of Home that MainActivity took as it opened this screen.
         float density = getResources().getDisplayMetrics().density;
         findViewById(R.id.settingsRoot).setBackground(BlurBackdrop.drawable(getResources(), BlurBackdrop.take()));
-        findViewById(R.id.settingsCard).setBackground(new LiquidGlassDrawable(26 * density, density));
+        View card = findViewById(R.id.settingsCard);
+        card.setBackground(UiStyle.XPERIA.equals(UiStyle.chosen(this)) ? UiStyle.panel(UiStyle.XPERIA, density)
+                : new LiquidGlassDrawable(22 * density, density));
+        if (anchorBottomPx > 0) {
+            android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) card.getLayoutParams();
+            lp.topMargin = anchorBottomPx;
+            lp.setMarginEnd(Math.max(Math.round(8 * density), anchorEndPx));
+            card.setLayoutParams(lp);
+        }
+        setUpGroups();
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         Config config = Config.load(this);
         View reorderChoice = findViewById(R.id.reorderChoice);
@@ -189,6 +210,20 @@ public final class LauncherSettingsActivity extends Activity {
                 Toast.makeText(this, R.string.screensaver_hint, Toast.LENGTH_LONG).show();
             }
         });
+        wallpaperQualityChoice = findViewById(R.id.wallpaperQualityChoice);
+        wallpaperQualityChoice.setOnClickListener(v -> {
+            choices.edit().putString(OnlineWallpaper.QUALITY_KEY,
+                    OnlineWallpaper.is4k(this) ? OnlineWallpaper.FHD : OnlineWallpaper.UHD).apply();
+            OnlineWallpaper.invalidate(this);   // a changed size fetches the picture again
+            changed();
+            refresh();
+        });
+        findViewById(R.id.wallpaperTvChoice).setOnClickListener(v -> pickFromTv());
+        findViewById(R.id.wallpaperGalleryChoice).setOnClickListener(v -> startActivityForResult(
+                new Intent(this, WallpaperGalleryActivity.class)
+                        .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_ONLINE), REQUEST_GALLERY));
+        findViewById(R.id.wallpaperPhoneChoice).setOnClickListener(v -> QrDialogs.phoneUpload(this, this::wallpaperPicked));
+        findViewById(R.id.aboutChoice).setOnClickListener(v -> QrDialogs.about(this));
         updateChoice = findViewById(R.id.updateChoice);
         updateChoice.setOnClickListener(v -> checkForUpdate());
         styleChoice = findViewById(R.id.styleChoice);
@@ -221,7 +256,7 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove(UiStyle.KEY).remove(Weather.KEY).remove(Weather.PLACE_NAME_KEY).remove(Weather.PLACE_LAT_KEY)
                     .remove(Weather.PLACE_LON_KEY).remove(NowPlaying.KEY)
-                    .remove(OnlineWallpaper.KEY).remove(MonthCalendarView.KEY).remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
+                    .remove(OnlineWallpaper.KEY).remove(OnlineWallpaper.QUALITY_KEY).remove(MonthCalendarView.KEY).remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
@@ -239,8 +274,91 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
-        if (config.launcherSettingsButton) reorderChoice.requestFocus();
-        else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+        groups[openGroup][0].requestFocus();
+    }
+
+    private final View[][] groups = new View[5][];
+    private int openGroup = 0;
+
+    /** Folds the settings into groups: a header opens its group and closes the others. */
+    private void setUpGroups() {
+        int[] headers = {R.id.hdrAppearance, R.id.hdrWallpaper, R.id.hdrWidgets, R.id.hdrSystem, R.id.hdrApp};
+        int[] bodies = {R.id.grpAppearance, R.id.grpWallpaper, R.id.grpWidgets, R.id.grpSystem, R.id.grpApp};
+        for (int i = 0; i < headers.length; i++) {
+            final int index = i;
+            groups[i] = new View[]{findViewById(headers[i]), findViewById(bodies[i])};
+            groups[i][0].setOnClickListener(v -> {
+                openGroup = openGroup == index ? -1 : index;
+                syncGroups();
+                // Bring the header to the top, so the group's rows follow it on screen.
+                final View header = v;
+                header.post(() -> {
+                    android.widget.ScrollView sv = (android.widget.ScrollView) findViewById(R.id.settingsCard)
+                            .findViewById(R.id.settingsScroll);
+                    if (sv != null) sv.smoothScrollTo(0, Math.max(0, header.getTop() - Math.round(
+                            48 * getResources().getDisplayMetrics().density)));
+                });
+            });
+        }
+        syncGroups();
+    }
+
+    private void syncGroups() {
+        for (int i = 0; i < groups.length; i++) {
+            boolean open = i == openGroup;
+            groups[i][1].setVisibility(open ? View.VISIBLE : View.GONE);
+            TextView h = (TextView) groups[i][0];
+            CharSequence t = h.getText().toString();
+            if (t.length() > 2 && (t.charAt(0) == '\u25B8' || t.charAt(0) == '\u25BE')) t = t.subSequence(2, t.length());
+            h.setText((open ? "\u25BE " : "\u25B8 ") + t);
+        }
+    }
+
+    private static final int REQUEST_PICK_IMAGE = 71, REQUEST_GALLERY = 72;
+
+    private void pickFromTv() {
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try {
+            startActivityForResult(pick, REQUEST_PICK_IMAGE);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            // No file picker on this TV: list its pictures in the launcher instead.
+            startActivityForResult(new Intent(this, WallpaperGalleryActivity.class)
+                    .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_DEVICE), REQUEST_GALLERY);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PICK_IMAGE && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            final android.net.Uri uri = data.getData();
+            Toast.makeText(this, R.string.gallery_working, Toast.LENGTH_SHORT).show();
+            Thread t = new Thread(() -> {
+                boolean ok;
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                    ok = in != null && OnlineWallpaper.importStream(getApplicationContext(), in);
+                } catch (java.io.IOException | RuntimeException e) {
+                    ok = false;
+                }
+                final boolean done = ok;
+                handler.post(() -> {
+                    if (isDestroyed()) return;
+                    if (done) wallpaperPicked();
+                    else Toast.makeText(this, R.string.gallery_failed, Toast.LENGTH_LONG).show();
+                });
+            }, "tvhome-import");
+            t.setDaemon(true);
+            t.start();
+        } else if (requestCode == REQUEST_GALLERY && resultCode == RESULT_OK) {
+            wallpaperPicked();
+        }
+    }
+
+    /** A picture of the owner's own is now the wallpaper (it was saved and switched on by OnlineWallpaper.useCustom). */
+    private void wallpaperPicked() {
+        changed();
+        Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+        refresh();
     }
 
     @Override
@@ -260,6 +378,7 @@ public final class LauncherSettingsActivity extends Activity {
             case OnlineWallpaper.BING: return getString(R.string.wallpaper_source_bing);
             case OnlineWallpaper.WIKIMEDIA: return getString(R.string.wallpaper_source_wikimedia);
             case OnlineWallpaper.PICSUM: return getString(R.string.wallpaper_source_picsum);
+            case OnlineWallpaper.CUSTOM: return getString(R.string.wallpaper_source_custom);
             default: return getString(R.string.wallpaper_source_off);
         }
     }
@@ -622,6 +741,12 @@ public final class LauncherSettingsActivity extends Activity {
         nowPlayingChoice.setText(getString(R.string.np_access_state, getString(!NowPlaying.hasAccess(this)
                 ? R.string.np_access_off : NowPlaying.enabled(this) ? R.string.on : R.string.off)));
         onlineWallpaperChoice.setText(getString(R.string.wallpaper_source_state, wallpaperLabel(OnlineWallpaper.chosen(this))));
+        wallpaperQualityChoice.setText(getString(R.string.wallpaper_quality_state,
+                getString(OnlineWallpaper.is4k(this) ? R.string.quality_4k : R.string.quality_fhd)));
+        ((TextView) findViewById(R.id.wallpaperTvChoice)).setText(R.string.wallpaper_tv_row);
+        ((TextView) findViewById(R.id.wallpaperGalleryChoice)).setText(R.string.wallpaper_gallery_row);
+        ((TextView) findViewById(R.id.wallpaperPhoneChoice)).setText(R.string.wallpaper_phone_row);
+        ((TextView) findViewById(R.id.aboutChoice)).setText(R.string.about_row);
         calendarChoice.setText(getString(R.string.calendar_state,
                 getString(MonthCalendarView.enabled(this) ? R.string.on : R.string.off)));
         screensaverChoice.setText(R.string.screensaver_state);
@@ -630,7 +755,7 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     private boolean hasOnTvChoices() {
-        return choices.contains(OnlineWallpaper.KEY) || choices.contains(MonthCalendarView.KEY)
+        return choices.contains(OnlineWallpaper.KEY) || choices.contains(OnlineWallpaper.QUALITY_KEY) || choices.contains(MonthCalendarView.KEY)
                 || choices.contains(UiStyle.KEY) || choices.contains(Weather.KEY) || choices.contains(Weather.PLACE_LAT_KEY) || choices.contains(NowPlaying.KEY)
                 || choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")

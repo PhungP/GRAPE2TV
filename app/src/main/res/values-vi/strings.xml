@@ -189,4 +189,34 @@
     <string name="weather_place_pick">Chọn địa danh</string>
     <string name="weather_place_saved">Đã đặt địa điểm thời tiết: %1$s</string>
     <string name="weather_place_reset">Địa điểm thời tiết đã về chế độ tự động</string>
+    <!-- Nhóm cài đặt, nguồn hình nền, tải ảnh từ điện thoại và Giới thiệu -->
+    <string name="group_appearance">Giao diện</string>
+    <string name="group_wallpaper">Hình nền</string>
+    <string name="group_widgets">Tiện ích</string>
+    <string name="group_system">Hệ thống</string>
+    <string name="group_app">Thông tin &amp; cập nhật</string>
+    <string name="wallpaper_source_custom">Ảnh của tôi</string>
+    <string name="wallpaper_quality_state">Kích thước ảnh online: %1$s</string>
+    <string name="quality_fhd">Full HD</string>
+    <string name="quality_4k">4K</string>
+    <string name="wallpaper_tv_row">Chọn ảnh từ bộ nhớ TV…</string>
+    <string name="wallpaper_gallery_row">Chọn ảnh đẹp miễn phí trên internet…</string>
+    <string name="wallpaper_phone_row">Tải ảnh từ điện thoại (mã QR)…</string>
+    <string name="gallery_online_title">Ảnh miễn phí</string>
+    <string name="gallery_device_title">Ảnh trong TV</string>
+    <string name="gallery_online_hint">Ảnh miễn phí từ Lorem Picsum (giấy phép Unsplash). Chọn một ảnh; chọn Full HD hoặc 4K ở trên.</string>
+    <string name="gallery_device_hint">Nhấn OK vào ảnh để đặt làm hình nền.</string>
+    <string name="gallery_device_empty">Không tìm thấy ảnh nào trong TV.</string>
+    <string name="gallery_device_denied">Hãy cho phép ứng dụng truy cập ảnh trong phần cài đặt ứng dụng của TV để liệt kê ảnh ở đây.</string>
+    <string name="gallery_working">Đang lấy ảnh…</string>
+    <string name="gallery_failed">Không lấy được ảnh. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="upload_title">Tải ảnh từ điện thoại</string>
+    <string name="upload_steps">Kết nối điện thoại cùng mạng Wi-Fi với TV, quét mã bằng camera rồi chọn ảnh.</string>
+    <string name="upload_done">Đã nhận ảnh và đặt làm hình nền</string>
+    <string name="upload_no_server">Không khởi động được dịch vụ tải ảnh</string>
+    <string name="upload_no_network">TV chưa kết nối mạng nội bộ</string>
+    <string name="about_row">Giới thiệu GRAPE2TV</string>
+    <string name="about_title">Giới thiệu</string>
+    <string name="about_credits">Chỉ đạo nghệ thuật và tài trợ chính: Ngọc Nho</string>
+    <string name="about_fork">Bản phát triển từ CleanYourTV của Gathin (MIT)</string>
 </resources>

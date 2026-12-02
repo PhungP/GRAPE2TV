@@ -221,4 +221,34 @@
     <string name="weather_place_pick">Choose the place</string>
     <string name="weather_place_saved">Weather location set to %1$s</string>
     <string name="weather_place_reset">Weather location is automatic again</string>
+    <!-- Settings groups, wallpaper sources, phone upload and About -->
+    <string name="group_appearance">Appearance</string>
+    <string name="group_wallpaper">Wallpaper</string>
+    <string name="group_widgets">Widgets</string>
+    <string name="group_system">System</string>
+    <string name="group_app">About &amp; updates</string>
+    <string name="wallpaper_source_custom">My picture</string>
+    <string name="wallpaper_quality_state">Online picture size: %1$s</string>
+    <string name="quality_fhd">Full HD</string>
+    <string name="quality_4k">4K</string>
+    <string name="wallpaper_tv_row">Pick a picture from this TV…</string>
+    <string name="wallpaper_gallery_row">Browse free online pictures…</string>
+    <string name="wallpaper_phone_row">Upload from phone (QR code)…</string>
+    <string name="gallery_online_title">Free pictures</string>
+    <string name="gallery_device_title">Pictures on this TV</string>
+    <string name="gallery_online_hint">Free photos from Lorem Picsum (Unsplash licence). Pick one; choose Full HD or 4K above.</string>
+    <string name="gallery_device_hint">Press OK on a picture to use it as the wallpaper.</string>
+    <string name="gallery_device_empty">No pictures found on this TV.</string>
+    <string name="gallery_device_denied">Allow access to pictures in the TV\'s app settings to list them here.</string>
+    <string name="gallery_working">Getting the picture…</string>
+    <string name="gallery_failed">Could not get that picture. Check the connection and try again.</string>
+    <string name="upload_title">Upload from phone</string>
+    <string name="upload_steps">Connect your phone to the same Wi-Fi, scan the code with its camera, then choose a photo.</string>
+    <string name="upload_done">Picture received and set as the wallpaper</string>
+    <string name="upload_no_server">Could not start the upload service</string>
+    <string name="upload_no_network">The TV is not on a local network</string>
+    <string name="about_row">About GRAPE2TV</string>
+    <string name="about_title">About</string>
+    <string name="about_credits">Art direction and main sponsor: Ngọc Nho</string>
+    <string name="about_fork">A fork of CleanYourTV by Gathin (MIT)</string>
 </resources>

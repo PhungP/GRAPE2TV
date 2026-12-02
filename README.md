@@ -23,6 +23,10 @@ debloat scripts, themes and device notes of the original project are not include
 - **Month calendar** under the clock (switch it off in Launcher settings).
 - **Online wallpaper** from free sources that need no key: Bing picture of the day, Wikimedia picture of the day or a
   random Lorem Picsum photo. Fetched at most once a day.
+- **Your own wallpaper**: pick a picture from the TV's storage, browse a gallery of free landscape photos (Full HD or 4K), or
+  send one from your phone by scanning a QR code (the TV runs a small upload page on your Wi-Fi only while that dialog is open).
+- **Compact grouped settings**: Launcher settings hangs under the gear at the top right, in five collapsible groups,
+  with an About page (project link, credits: art direction and main sponsor Ngọc Nho).
 - **Screensaver** with the day's wallpaper and a clock that moves around the screen.
 - **Updates from GitHub**: "Check for updates" in Launcher settings installs the latest release of this repository.
 - Launcher settings is a compact Liquid Glass card over a blurred snapshot of Home; the Settings button is a gear.

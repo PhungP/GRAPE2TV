@@ -13,6 +13,9 @@
     <!-- "Check for updates" in Launcher settings: Android requires this to hand an APK to the package installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- "Wallpaper from TV storage": only asked when the TV has no file picker and the pictures are listed in the app. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
          runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
@@ -130,6 +133,12 @@
                 android:name="android.service.dream"
                 android:resource="@xml/dream" />
         </service>
+
+        <activity
+            android:name=".WallpaperGalleryActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
 
         <activity
             android:name=".LauncherSettingsActivity"
