@@ -1,15 +1,14 @@
-# GRAPE2TV 1.3.6
+# GRAPE2TV 1.3.7
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Bật/tắt lớp phủ hiệu ứng:** dòng mới "Lớp phủ hiệu ứng" trong Cài đặt → Giao diện. Tắt đi thì các lớp phủ trên hình nền (màu theo giờ trong ngày, vầng sáng theo app, lớp tối) biến mất và ảnh nền hiện đúng màu, rõ nét hơn. Mặc định vẫn là Bật.
-- **Quản lý ảnh của tôi:** mục "Xem và xóa ảnh của tôi" đổi tên thành "Quản lý ảnh của tôi". Trỏ chuột tới một ảnh (hoặc chọn bằng phím điều hướng) sẽ hiện thông số: tên file, kích thước pixel, dung lượng và ngày giờ.
+- **Sửa hộp thoại "Có phiên bản mới":** nội dung cập nhật dài nay nằm trong khung cuộn được (dùng phím Lên/Xuống), nên nút "Tải và cài đặt" và "Để sau" luôn hiện đầy đủ. Ghi chú được rút gọn và bỏ ký hiệu Markdown cho dễ đọc.
 
 ## Nâng cấp
 
-- Phiên bản `1.3.6`, `versionCode` 13.
+- Phiên bản `1.3.7`, `versionCode` 14.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -18,10 +17,9 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **Effect overlay switch:** a new "Effect overlay" row in Settings → Appearance. Turn it off and the layers over the wallpaper (time-of-day tint, per-app glow, shade) go away, so the picture shows in its true colours and is clearer. It stays On by default.
-- **Manage my photos:** "View and delete my photos" is now "Manage my photos". Point at a photo (or select it with the remote) to see its details: file name, size in pixels, file size and date.
+- **Fixed the "New version available" dialog:** long update notes now sit in a scrollable box (use Up/Down), so the "Download and install" and "Later" buttons always show in full. The notes are shortened and the Markdown symbols removed for easier reading.
 
 ## Upgrade
 
-- Version `1.3.6`, `versionCode` 13.
+- Version `1.3.7`, `versionCode` 14.
 - Signed with the same keystore as earlier releases, so it installs over them.

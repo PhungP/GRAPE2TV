@@ -2,6 +2,8 @@ package com.gathin.tvhome;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.graphics.Color;
+import android.widget.ScrollView;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -446,11 +448,32 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void showUpdateDialog(Updater.Release release) {
         String notes = release.notes == null ? "" : release.notes.trim();
-        if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
+        // The notes are Markdown: keep the first language's part, drop the markup, and cap the length.
+        int english = notes.indexOf("\n---");
+        if (english > 0) notes = notes.substring(0, english);
+        notes = notes.replaceAll("(?m)^#+\\s*", "").replace("**", "").replace("`", "").trim();
+        if (notes.length() > 500) notes = notes.substring(0, 500) + "…";
+        float d = getResources().getDisplayMetrics().density;
+        TextView body = new TextView(this);
+        body.setText(getString(R.string.update_available_body, Updater.currentVersion(this), notes));
+        body.setTextColor(Color.WHITE);
+        body.setTextSize(16);
+        body.setLineSpacing(0f, 1.15f);
+        body.setPadding(Math.round(24 * d), Math.round(8 * d), Math.round(24 * d), Math.round(8 * d));
+        // The text scrolls inside a box of limited height, so the two buttons below it always fit on the screen.
+        ScrollView scroll = new ScrollView(this) {
+            @Override
+            protected void onMeasure(int w, int h) {
+                int max = Math.round(getResources().getDisplayMetrics().heightPixels * 0.42f);
+                super.onMeasure(w, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
+            }
+        };
+        scroll.addView(body);
+        scroll.setFocusable(true);   // the remote can scroll long notes with Up/Down
         Glass.builder(this)
                 .setTitle(getString(R.string.update_available_title, release.version))
-                .setMessage(getString(R.string.update_available_body, Updater.currentVersion(this), notes))
-                .setPositiveButton(R.string.update_download, (d, w) -> startUpdate(release))
+                .setView(scroll)
+                .setPositiveButton(R.string.update_download, (d1, w) -> startUpdate(release))
                 .setNegativeButton(R.string.update_later, null)
                 .show();
     }
