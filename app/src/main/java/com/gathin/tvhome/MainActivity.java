@@ -724,7 +724,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     if (topFade != null) topFade.setOverlap(overlap);
                     ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) wrap.getLayoutParams();
                     lp.topMargin = -(header.getBottom());
+                    // LinearLayout ignores a negative margin when it shares out the height of a weighted child, so
+                    // the wrapper would end up too short: give it the whole column's height (it starts at the top).
+                    View column = findViewById(R.id.homeColumn);
+                    ((android.widget.LinearLayout.LayoutParams) lp).weight = 0f;
+                    lp.height = column.getHeight();
                     wrap.setLayoutParams(lp);
+                    // Tiles made before the overlap was known were sized for a taller grid than the one laid out
+                    // now (rows cut, icons hidden under the glass): build them again with the right height.
+                    if (adapter != null && grid.getAdapter() != null) {
+                        boolean had = grid.hasFocus();
+                        grid.setAdapter(adapter);
+                        grid.getRecycledViewPool().clear();
+                        grid.scrollToPosition(0);
+                        if (had) grid.post(() -> focusTile(Math.max(0, lastFocused)));
+                    }
                 });
             });
         } else {
@@ -772,6 +786,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 // row cannot scroll vertically, and the layout request made from inside this layout pass is
                 // dropped, so lay the row out again on the next frame. The glass and the title were placed for the
                 // old position, so fit them again once it has moved.
+                // A vertical grid keeps its rows where the old padding put them (the layout request made from inside
+                // this pass is dropped): start it again from its first row, on the new padding line.
+                if (!singleRow) grid.post(() -> {
+                    grid.scrollToPosition(0);
+                    grid.requestLayout();
+                });
                 if (singleRow) grid.post(() -> {
                     grid.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                         @Override
