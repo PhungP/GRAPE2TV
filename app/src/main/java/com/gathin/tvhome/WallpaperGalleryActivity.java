@@ -1,22 +1,15 @@
 package com.gathin.tvhome;
 
-import android.Manifest;
 import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentUris;
+import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.MediaStore;
 import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
@@ -30,21 +23,20 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * A grid of pictures to choose the wallpaper from, driven by the remote. Two kinds:
- * {@link #MODE_ONLINE}: a hand-picked set of free landscape photos (Lorem Picsum, Unsplash licence) fetched at the
- * size chosen in the header (Full HD or 4K); {@link #MODE_DEVICE}: the pictures stored on the TV (MediaStore), for
- * TVs that have no file picker of their own.
+ * A grid of pictures, driven by the remote. Two kinds: {@link #MODE_ONLINE}: a hand-picked set of free landscape
+ * photos (Lorem Picsum, Unsplash licence) fetched at the size chosen in the header (Full HD or 4K), the chosen one
+ * becoming the wallpaper; {@link #MODE_LIBRARY}: the owner's own pictures (sent from a phone), each of which can be
+ * shown now or deleted.
  */
 public final class WallpaperGalleryActivity extends Activity {
     static final String EXTRA_MODE = "mode";
-    static final int MODE_ONLINE = 0, MODE_DEVICE = 1;
+    static final int MODE_ONLINE = 0, MODE_LIBRARY = 1;
 
     /** Picsum photo ids of free landscapes, with a name each. */
     private static final int[] ONLINE_IDS = {10, 11, 15, 16, 17, 28, 29, 1015, 1016, 1018, 1036, 1039};
@@ -61,13 +53,13 @@ public final class WallpaperGalleryActivity extends Activity {
 
     private static final class Item {
         final int picsumId;
-        final Uri uri;
-        Item(int picsumId, Uri uri) {
+        final File file;
+        Item(int picsumId, File file) {
             this.picsumId = picsumId;
-            this.uri = uri;
+            this.file = file;
         }
         String key() {
-            return uri != null ? uri.toString() : "picsum" + picsumId;
+            return file != null ? file.getPath() + file.lastModified() : "picsum" + picsumId;
         }
     }
 
@@ -92,7 +84,7 @@ public final class WallpaperGalleryActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText(mode == MODE_ONLINE ? R.string.gallery_online_title : R.string.gallery_device_title);
+        title.setText(mode == MODE_ONLINE ? R.string.gallery_online_title : R.string.gallery_library_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(22);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -124,6 +116,10 @@ public final class WallpaperGalleryActivity extends Activity {
         adapter = new Adapter(d);
         grid.setAdapter(adapter);
         grid.setOnItemClickListener((p, v, position, id) -> choose(items.get(position)));
+        grid.setOnItemLongClickListener((p, v, position, id) -> {
+            choose(items.get(position));
+            return true;
+        });
         root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
         grid.requestFocus();
@@ -133,7 +129,7 @@ public final class WallpaperGalleryActivity extends Activity {
             status.setText(R.string.gallery_online_hint);
             adapter.notifyDataSetChanged();
         } else {
-            loadDevice();
+            loadLibrary();
         }
     }
 
@@ -170,49 +166,51 @@ public final class WallpaperGalleryActivity extends Activity {
         uhd.setSelected(k);
     }
 
-    // ---- device pictures -------------------------------------------------------------------------
+    // ---- the owner's pictures ---------------------------------------------------------------------
 
-    private String permission() {
-        return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES
-                : Manifest.permission.READ_EXTERNAL_STORAGE;
+    private void loadLibrary() {
+        items.clear();
+        for (File f : WallpaperLibrary.images(this)) items.add(new Item(0, f));
+        status.setText(items.isEmpty() ? getString(R.string.gallery_library_empty) : getString(R.string.gallery_library_hint));
+        adapter.notifyDataSetChanged();
     }
 
-    private void loadDevice() {
-        if (checkSelfPermission(permission()) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{permission()}, 1);
-            return;
-        }
-        pool.execute(() -> {
-            List<Item> found = new ArrayList<>();
-            try (Cursor c = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    new String[]{MediaStore.Images.Media._ID}, null, null,
-                    MediaStore.Images.Media.DATE_ADDED + " DESC")) {
-                while (c != null && c.moveToNext() && found.size() < 400) {
-                    found.add(new Item(0, ContentUris.withAppendedId(
-                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c.getLong(0))));
-                }
-            } catch (RuntimeException e) {
-                // no media provider on this TV
-            }
-            main.post(() -> {
-                items.clear();
-                items.addAll(found);
-                status.setText(found.isEmpty() ? getString(R.string.gallery_device_empty)
-                        : getString(R.string.gallery_device_hint));
-                adapter.notifyDataSetChanged();
-            });
-        });
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) loadDevice();
-        else status.setText(R.string.gallery_device_denied);
+    /** Ask what to do with one of the owner's pictures: show it now, delete it, or nothing. */
+    private void libraryChoice(Item item) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.gallery_library_pick)
+                .setItems(new CharSequence[]{getString(R.string.lib_use_now), getString(R.string.lib_delete)}, (dialog, which) -> {
+                    if (which == 0) {
+                        WallpaperLibrary.useNow(this, item.file);
+                        setResult(RESULT_OK);
+                        Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+                        finish();
+                    } else {
+                        new AlertDialog.Builder(this)
+                                .setMessage(R.string.lib_delete_confirm)
+                                .setPositiveButton(R.string.lib_delete, (d2, w2) -> {
+                                    WallpaperLibrary.delete(this, item.file);
+                                    setResult(RESULT_OK);
+                                    thumbs.evictAll();
+                                    loadLibrary();
+                                    Toast.makeText(this, R.string.lib_deleted, Toast.LENGTH_SHORT).show();
+                                    if (items.isEmpty()) finish();
+                                })
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     // ---- choosing --------------------------------------------------------------------------------
 
     private void choose(Item item) {
+        if (item.file != null) {
+            libraryChoice(item);
+            return;
+        }
         if (busy) return;
         busy = true;
         status.setText(R.string.gallery_working);
@@ -220,16 +218,8 @@ public final class WallpaperGalleryActivity extends Activity {
         final boolean k = OnlineWallpaper.is4k(this);
         pool.execute(() -> {
             boolean ok;
-            if (item.uri != null) {
-                try (InputStream in = getContentResolver().openInputStream(item.uri)) {
-                    ok = in != null && OnlineWallpaper.importStream(app, in);
-                } catch (java.io.IOException | RuntimeException e) {
-                    ok = false;
-                }
-            } else {
-                ok = OnlineWallpaper.downloadCustom(app, "https://picsum.photos/id/" + item.picsumId
-                        + (k ? "/3840/2160.jpg" : "/1920/1080.jpg"));
-            }
+            ok = OnlineWallpaper.downloadCustom(app, "https://picsum.photos/id/" + item.picsumId
+                    + (k ? "/3840/2160.jpg" : "/1920/1080.jpg"));
             final boolean done = ok;
             main.post(() -> {
                 busy = false;
@@ -312,25 +302,20 @@ public final class WallpaperGalleryActivity extends Activity {
 
     private Bitmap loadThumb(Item item) {
         try {
-            if (item.uri == null) {
+            if (item.file == null) {
                 File f = new File(getCacheDir(), "gallery_" + item.picsumId + ".jpg");
                 if (!f.isFile()) Net.download("https://picsum.photos/id/" + item.picsumId + "/480/270.jpg", f, 2L * 1024 * 1024, null);
                 return BitmapFactory.decodeFile(f.getPath());
             }
-            ContentResolver cr = getContentResolver();
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
-            try (InputStream in = cr.openInputStream(item.uri)) {
-                BitmapFactory.decodeStream(in, null, o);
-            }
+            BitmapFactory.decodeFile(item.file.getPath(), o);
             int sample = 1;
             while (o.outWidth / (sample * 2) >= 480) sample *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = sample;
             o.inPreferredConfig = Bitmap.Config.RGB_565;
-            try (InputStream in = cr.openInputStream(item.uri)) {
-                return BitmapFactory.decodeStream(in, null, o);
-            }
+            return BitmapFactory.decodeFile(item.file.getPath(), o);
         } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) {
             return null;
         }

@@ -53,11 +53,7 @@
     <string name="columns_label">Apps per row</string>
     <string name="rows_below_dock_label">Rows below dock</string>
     <string name="dock_opacity_label">Dock band opacity</string>
-    <string name="wallpaper_label">Wallpaper</string>
-    <string name="wallpaper_state">Wallpaper: %1$s</string>
-    <string name="wallpaper_none">None</string>
     <string name="wallpaper_applied">Wallpaper changed</string>
-    <string name="wallpaper_theme_default">Theme default</string>
     <string name="animations_state">Animations: %1$s</string>
     <string name="advanced_effects">Advanced effects</string>
     <string name="advanced_effects_state">Advanced effects: %1$s</string>
@@ -231,14 +227,9 @@
     <string name="wallpaper_quality_state">Online picture size: %1$s</string>
     <string name="quality_fhd">Full HD</string>
     <string name="quality_4k">4K</string>
-    <string name="wallpaper_tv_row">Pick a picture from this TV…</string>
     <string name="wallpaper_gallery_row">Browse free online pictures…</string>
     <string name="gallery_online_title">Free pictures</string>
-    <string name="gallery_device_title">Pictures on this TV</string>
     <string name="gallery_online_hint">Free photos from Lorem Picsum (Unsplash licence). Pick one; choose Full HD or 4K above.</string>
-    <string name="gallery_device_hint">Press OK on a picture to use it as the wallpaper.</string>
-    <string name="gallery_device_empty">No pictures found on this TV.</string>
-    <string name="gallery_device_denied">Allow access to pictures in the TV\'s app settings to list them here.</string>
     <string name="gallery_working">Getting the picture…</string>
     <string name="gallery_failed">Could not get that picture. Check the connection and try again.</string>
     <string name="upload_no_server">Could not start the upload service</string>
@@ -267,4 +258,13 @@
     <string name="library_received">Received: %1$d</string>
     <string name="done">Done</string>
     <string name="library_hint">Cannot open it? Turn off VPN and mobile data on the phone and make sure both are on the same Wi-Fi.</string>
+    <string name="gallery_library_title">My wallpapers</string>
+    <string name="gallery_library_hint">Choose a photo to show it now or delete it.</string>
+    <string name="gallery_library_empty">There are no photos yet. Send some from your phone first.</string>
+    <string name="gallery_library_pick">This photo</string>
+    <string name="lib_use_now">Show it as the wallpaper now</string>
+    <string name="lib_delete">Delete</string>
+    <string name="lib_delete_confirm">Delete this photo? This cannot be undone.</string>
+    <string name="lib_deleted">Photo deleted</string>
+    <string name="rotate_manage">View and delete my photos (%1$d)…</string>
 </resources>

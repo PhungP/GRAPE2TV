@@ -1,17 +1,17 @@
-# GRAPE2TV 1.3.1
+# GRAPE2TV 1.3.2
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Một mục duy nhất "Hình nền của tôi":** hai mục gửi ảnh từ điện thoại bị trùng đã được gộp. Ảnh gửi qua mã QR đều nằm chung một thư mục; bật "Hình nền của tôi" là app đổi hình nền trong thư mục này theo chu kỳ và thứ tự bạn chọn. Gửi ảnh xong thì tự bật.
-- **Hình nền của tôi và hình nền online loại trừ nhau:** bật cái này thì cái kia tự tắt (cả khi chọn ảnh từ bộ nhớ TV hoặc thư viện ảnh miễn phí).
-- **Sửa lỗi không gửi được ảnh từ điện thoại:** máy chủ nhận ảnh nay xử lý nhiều kết nối cùng lúc (trình duyệt điện thoại hay mở kết nối dự phòng làm nghẽn), trả lời đúng mã lỗi thay vì ngắt đột ngột, và chọn đúng địa chỉ Wi-Fi/Ethernet khi TV có nhiều mạng.
-- **Hướng dẫn rõ ràng:** cửa sổ mã QR trên TV và trang web trên điện thoại đều có hướng dẫn từng bước (trang điện thoại tự dùng tiếng Việt hoặc tiếng Anh), kèm thông báo lỗi dễ hiểu.
+- **Quản lý ảnh của tôi:** mục mới "Xem và xóa ảnh của tôi" trong Cài đặt → Hình nền mở lưới ảnh đã gửi từ điện thoại. Chọn một ảnh để dùng làm hình nền ngay, hoặc xóa ảnh không ưng ý (có hỏi xác nhận). Xóa hết ảnh thì "Hình nền của tôi" tự tắt.
+- **Cửa sổ Cài đặt cao hơn:** tiêu đề "Cài đặt Launcher" luôn hiện ở trên cùng, chỉ các nhóm bên dưới cuộn; cuối danh sách có thêm khoảng đệm nên mục "Giới thiệu" không còn bị cắt.
+- **Không còn icon bị cắt ở đáy:** hàng icon nào mà mép dưới màn hình chỉ hiện một phần thì được ẩn đến khi cuộn tới và hiện đủ. Dock không bị ảnh hưởng.
+- **Gọn menu hình nền:** bỏ mục "Hình nền theo theme" và "Chọn ảnh từ bộ nhớ TV" (đã có "Hình nền của tôi" gửi từ điện thoại và thư viện ảnh miễn phí). Bỏ luôn quyền đọc ảnh trong bộ nhớ vì không còn dùng.
 
 ## Nâng cấp
 
-- Phiên bản `1.3.1`, `versionCode` 8.
+- Phiên bản `1.3.2`, `versionCode` 9.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -20,12 +20,12 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **One "My wallpapers" entry:** the two duplicate "send photos from phone" rows are merged. Photos sent by QR code all go to one folder; turn "My wallpapers" on and the app rotates through them on the interval and order you pick. Sending photos turns it on.
-- **My wallpapers and online wallpaper exclude each other:** turning one on turns the other off (also when you pick a picture from TV storage or the free photo gallery).
-- **Fix for photos that would not upload from a phone:** the receiving server now handles several connections at once (phone browsers open spare ones that blocked it), answers with proper error codes instead of dropping the connection, and picks the Wi-Fi/Ethernet address when the TV has several networks.
-- **Clear instructions:** the QR window on the TV and the web page on the phone both show step-by-step instructions (the phone page uses Vietnamese or English), with readable error messages.
+- **Manage my photos:** a new "View and delete my photos" row in Settings → Wallpaper opens a grid of the photos sent from your phone. Pick one to show it as the wallpaper now, or delete one you do not like (with a confirmation). Deleting the last photo turns "My wallpapers" off.
+- **Taller Settings window:** the "Launcher settings" title now stays at the top and only the groups below it scroll; extra room at the end keeps "About" from being cut off.
+- **No more half icons at the bottom:** a row of icons that the screen's bottom edge would show only in part is hidden until you scroll to it and it fits. The dock is untouched.
+- **Tidier wallpaper menu:** removed "Wallpaper from theme" and "Pick a picture from this TV" (you still have "My wallpapers" from your phone and the free photo gallery). The permission to read pictures in storage is gone too, as it is no longer used.
 
 ## Upgrade
 
-- Version `1.3.1`, `versionCode` 8.
+- Version `1.3.2`, `versionCode` 9.
 - Signed with the same keystore as earlier releases, so it installs over them.

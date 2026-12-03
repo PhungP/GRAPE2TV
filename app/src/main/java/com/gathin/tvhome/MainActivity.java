@@ -700,7 +700,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
                 singleRow, cfg.dockBandAll));
-        if (cfg.fadeRows) TopFade.attach(grid, 72 * density);
+        // The top fade (fade_rows) and, in a vertical grid, hiding the rows the bottom edge would show only part of.
+        // The paint's colour is opaque black under DST_OUT, so the shader is only needed for the fade.
+        if (cfg.fadeRows || !singleRow) {
+            TopFade.attach(grid, cfg.fadeRows ? 72 * density : 0f, singleRow ? -1 : (dockRow ? COLUMNS : 0), 4 * density);
+        }
         // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
         if (animations && !reducedMotion) {
             grid.setLayoutAnimation(new LayoutAnimationController(

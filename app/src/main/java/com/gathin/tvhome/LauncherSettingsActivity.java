@@ -51,7 +51,6 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] dockChoices = new TextView[DOCK_OPACITIES.length];
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
-    private TextView wallpaperChoice;
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -165,8 +164,6 @@ public final class LauncherSettingsActivity extends Activity {
             reverseRow(dockChoices);
             reverseRow(clockChoices);
         }
-        wallpaperChoice = findViewById(R.id.wallpaperChoice);
-        wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -219,7 +216,6 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
-        findViewById(R.id.wallpaperTvChoice).setOnClickListener(v -> pickFromTv());
         findViewById(R.id.wallpaperGalleryChoice).setOnClickListener(v -> startActivityForResult(
                 new Intent(this, WallpaperGalleryActivity.class)
                         .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_ONLINE), REQUEST_GALLERY));
@@ -260,6 +256,14 @@ public final class LauncherSettingsActivity extends Activity {
             WallpaperLibrary.changeNow(this);
             changed();
             Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.rotateManageChoice).setOnClickListener(v -> {
+            if (WallpaperLibrary.images(this).isEmpty()) {
+                Toast.makeText(this, R.string.rotate_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            startActivityForResult(new Intent(this, WallpaperGalleryActivity.class)
+                    .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_LIBRARY), REQUEST_GALLERY);
         });
         findViewById(R.id.rotateAddChoice).setOnClickListener(v -> QrDialogs.libraryUpload(this, () -> {
             // Sending photos means wanting them as the wallpaper: switch "My wallpapers" on (and online off).
@@ -355,7 +359,7 @@ public final class LauncherSettingsActivity extends Activity {
                     android.widget.ScrollView sv = (android.widget.ScrollView) findViewById(R.id.settingsCard)
                             .findViewById(R.id.settingsScroll);
                     if (sv != null) sv.smoothScrollTo(0, Math.max(0, header.getTop() - Math.round(
-                            48 * getResources().getDisplayMetrics().density)));
+                            4 * getResources().getDisplayMetrics().density)));
                 });
             });
         }
@@ -373,44 +377,12 @@ public final class LauncherSettingsActivity extends Activity {
         }
     }
 
-    private static final int REQUEST_PICK_IMAGE = 71, REQUEST_GALLERY = 72;
-
-    private void pickFromTv() {
-        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
-        try {
-            startActivityForResult(pick, REQUEST_PICK_IMAGE);
-        } catch (ActivityNotFoundException | SecurityException e) {
-            // No file picker on this TV: list its pictures in the launcher instead.
-            startActivityForResult(new Intent(this, WallpaperGalleryActivity.class)
-                    .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_DEVICE), REQUEST_GALLERY);
-        }
-    }
+    private static final int REQUEST_GALLERY = 72;
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_PICK_IMAGE && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            final android.net.Uri uri = data.getData();
-            Toast.makeText(this, R.string.gallery_working, Toast.LENGTH_SHORT).show();
-            Thread t = new Thread(() -> {
-                boolean ok;
-                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
-                    ok = in != null && OnlineWallpaper.importStream(getApplicationContext(), in);
-                } catch (java.io.IOException | RuntimeException e) {
-                    ok = false;
-                }
-                final boolean done = ok;
-                handler.post(() -> {
-                    if (isDestroyed()) return;
-                    if (done) wallpaperPicked();
-                    else Toast.makeText(this, R.string.gallery_failed, Toast.LENGTH_LONG).show();
-                });
-            }, "tvhome-import");
-            t.setDaemon(true);
-            t.start();
-        } else if (requestCode == REQUEST_GALLERY && resultCode == RESULT_OK) {
-            wallpaperPicked();
-        }
+        if (requestCode == REQUEST_GALLERY && resultCode == RESULT_OK) wallpaperPicked();
     }
 
     /** A picture of the owner's own is now the wallpaper (it was saved and switched on by OnlineWallpaper.useCustom). */
@@ -569,42 +541,6 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = views.length - 1; i >= 0; i--) row.addView(views[i]);
     }
 
-    private void showWallpaperPicker() {
-        File dir = Config.dir(this);
-        List<File> images = new java.util.ArrayList<>(WallpaperRotation.images(
-                dir == null ? null : new File(dir, "wallpapers")));
-        // A theme with a single wallpaper.jpg offers that picture too (Config maps the choice back to it).
-        File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
-        if (single != null && single.isFile()) images.add(0, single);
-        String[] labels = new String[images.size() + 1];
-        for (int i = 0; i < images.size(); i++) labels[i] = images.get(i).getName();
-        labels[images.size()] = getString(R.string.wallpaper_none);
-        String current = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
-        int checked = "none".equals(current) ? images.size()
-                : indexOf(images, current);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.wallpaper_label)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (which == images.size()) {
-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
-                    } else {
-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
-                                images.get(which).getName()).apply();
-                    }
-                    changed();
-                    Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
-                    refresh();
-                })
-                .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
-                    choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
-                    changed();
-                    refresh();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
     private void showOpenOnStartPicker() {
         PackageManager pm = getPackageManager();
@@ -651,14 +587,6 @@ public final class LauncherSettingsActivity extends Activity {
         } catch (PackageManager.NameNotFoundException e) {
             return pkg;
         }
-    }
-
-    private static int indexOf(List<File> images, String name) {
-        if (name == null) return -1;
-        for (int i = 0; i < images.size(); i++) {
-            if (images.get(i).getName().equals(name)) return i;
-        }
-        return -1;
     }
 
     /**
@@ -789,11 +717,6 @@ public final class LauncherSettingsActivity extends Activity {
                 getString(advancedEffects ? R.string.on : R.string.off)));
         advancedChoice.setEnabled(animations);
         advancedChoice.setAlpha(animations ? 1f : 0.5f);
-        String wallpaperCurrent = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
-        wallpaperChoice.setText(getString(R.string.wallpaper_state,
-                "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
-                        : wallpaperCurrent != null ? wallpaperCurrent
-                        : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         styleChoice.setText(getString(R.string.ui_style_state, styleLabel()));
         weatherChoice.setText(getString(R.string.weather_state,
@@ -805,7 +728,6 @@ public final class LauncherSettingsActivity extends Activity {
         onlineWallpaperChoice.setText(getString(R.string.wallpaper_source_state, wallpaperLabel(OnlineWallpaper.chosen(this))));
         wallpaperQualityChoice.setText(getString(R.string.wallpaper_quality_state,
                 getString(OnlineWallpaper.is4k(this) ? R.string.quality_4k : R.string.quality_fhd)));
-        ((TextView) findViewById(R.id.wallpaperTvChoice)).setText(R.string.wallpaper_tv_row);
         ((TextView) findViewById(R.id.wallpaperGalleryChoice)).setText(R.string.wallpaper_gallery_row);
         int libraryCount = WallpaperLibrary.images(this).size();
         boolean rotating = WallpaperLibrary.rotateOn(this) && libraryCount > 0;
@@ -817,6 +739,8 @@ public final class LauncherSettingsActivity extends Activity {
                         ? R.string.rotate_order_sequential : R.string.rotate_order_random)));
         ((TextView) findViewById(R.id.rotateNowChoice)).setText(R.string.rotate_now);
         ((TextView) findViewById(R.id.rotateAddChoice)).setText(R.string.rotate_add);
+        ((TextView) findViewById(R.id.rotateManageChoice)).setText(getString(R.string.rotate_manage, libraryCount));
+        findViewById(R.id.rotateManageChoice).setAlpha(libraryCount > 0 ? 1f : 0.5f);
         ((TextView) findViewById(R.id.rotateClearChoice)).setText(getString(R.string.rotate_clear, libraryCount));
         for (int id : new int[]{R.id.rotateIntervalChoice, R.id.rotateOrderChoice, R.id.rotateNowChoice}) {
             findViewById(id).setAlpha(rotating ? 1f : 0.5f);

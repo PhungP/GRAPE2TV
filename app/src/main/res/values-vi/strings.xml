@@ -83,11 +83,7 @@
     <string name="stats_memory">Bộ nhớ %1$d / %2$d MB</string>
     <string name="stats_storage">Còn trống %1$s</string>
     <string name="rows_below_dock_label">Số hàng dưới dock</string>
-    <string name="wallpaper_label">Hình nền</string>
-    <string name="wallpaper_state">Hình nền: %1$s</string>
-    <string name="wallpaper_none">Không có</string>
     <string name="wallpaper_applied">Đã đổi hình nền</string>
-    <string name="wallpaper_theme_default">Theo theme</string>
     <string name="reorder">Sắp xếp ứng dụng</string>
     <string name="reorder_hint">Bấm OK để nhấc ứng dụng, phím mũi tên để di chuyển, Back để đặt xuống. Bấm Back lần nữa để xong.</string>
     <string name="reorder_not_saved">Không lưu được thứ tự mới</string>
@@ -199,14 +195,9 @@
     <string name="wallpaper_quality_state">Kích thước ảnh online: %1$s</string>
     <string name="quality_fhd">Full HD</string>
     <string name="quality_4k">4K</string>
-    <string name="wallpaper_tv_row">Chọn ảnh từ bộ nhớ TV…</string>
     <string name="wallpaper_gallery_row">Chọn ảnh đẹp miễn phí trên internet…</string>
     <string name="gallery_online_title">Ảnh miễn phí</string>
-    <string name="gallery_device_title">Ảnh trong TV</string>
     <string name="gallery_online_hint">Ảnh miễn phí từ Lorem Picsum (giấy phép Unsplash). Chọn một ảnh; chọn Full HD hoặc 4K ở trên.</string>
-    <string name="gallery_device_hint">Nhấn OK vào ảnh để đặt làm hình nền.</string>
-    <string name="gallery_device_empty">Không tìm thấy ảnh nào trong TV.</string>
-    <string name="gallery_device_denied">Hãy cho phép ứng dụng truy cập ảnh trong phần cài đặt ứng dụng của TV để liệt kê ảnh ở đây.</string>
     <string name="gallery_working">Đang lấy ảnh…</string>
     <string name="gallery_failed">Không lấy được ảnh. Kiểm tra kết nối rồi thử lại.</string>
     <string name="upload_no_server">Không khởi động được dịch vụ tải ảnh</string>
@@ -233,4 +224,13 @@
     <string name="library_received">Đã nhận: %1$d</string>
     <string name="done">Xong</string>
     <string name="library_hint">Không mở được? Tắt VPN và dữ liệu di động trên điện thoại, và chắc chắn cả hai cùng một Wi-Fi.</string>
+    <string name="gallery_library_title">Hình nền của tôi</string>
+    <string name="gallery_library_hint">Chọn một ảnh để dùng làm hình nền ngay hoặc xóa.</string>
+    <string name="gallery_library_empty">Chưa có ảnh nào. Hãy gửi ảnh từ điện thoại trước.</string>
+    <string name="gallery_library_pick">Ảnh này</string>
+    <string name="lib_use_now">Dùng làm hình nền ngay</string>
+    <string name="lib_delete">Xóa</string>
+    <string name="lib_delete_confirm">Xóa ảnh này? Không thể hoàn tác.</string>
+    <string name="lib_deleted">Đã xóa ảnh</string>
+    <string name="rotate_manage">Xem và xóa ảnh của tôi (%1$d)…</string>
 </resources>

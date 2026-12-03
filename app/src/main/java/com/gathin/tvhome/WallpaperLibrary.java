@@ -76,6 +76,20 @@ final class WallpaperLibrary {
         context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE).edit().putLong("changed", 0).apply();
     }
 
+    /** Shows one library picture now (and keeps it for a whole interval), with "My wallpapers" switched on. */
+    static void useNow(Context context, File picture) {
+        setRotate(context, true);
+        context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE).edit()
+                .putString("image", picture.getName()).putLong("changed", System.currentTimeMillis()).apply();
+    }
+
+    /** Deletes one picture; with the last one gone there is nothing to rotate, so "My wallpapers" turns off. */
+    static boolean delete(Context context, File picture) {
+        boolean ok = picture.delete();
+        if (images(context).isEmpty()) setRotate(context, false);
+        return ok;
+    }
+
     /** Deletes every picture in the library; returns how many were removed. */
     static int clear(Context context) {
         int removed = 0;
