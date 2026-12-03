@@ -109,7 +109,7 @@
 
         <TextView android:id="@+id/hdrSystem" style="@style/SettingsGroup" android:text="@string/group_system" />
         <LinearLayout android:id="@+id/grpSystem" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="2dp">
-        <TextView android:id="@+id/reorderChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" android:visibility="gone" />
+        <TextView android:id="@+id/reorderChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" android:text="@string/reorder" android:visibility="gone" />
         <TextView android:id="@+id/openOnStartChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" android:visibility="gone" />
         <TextView android:id="@+id/screensaverChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/defaultHomeChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" android:text="@string/home_settings" />

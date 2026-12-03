@@ -1,15 +1,15 @@
-# GRAPE2TV 1.3.4
+# GRAPE2TV 1.3.5
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Sửa lỗi hiển thị màn hình chính (1.3.3):** icon không còn bị cắt ở đáy hoặc biến mất dưới khung focus; dock nằm đúng dưới đồng hồ/lịch, không còn đè lên chữ.
-- Các hàng icon vẫn cuộn lên phía sau đồng hồ và mờ dần ở đó.
+- **Dễ đọc hơn:** cửa sổ "Giới thiệu" và mọi hộp thoại thông báo có nền tối hơn, và màn hình phía sau được làm tối bớt, nên chữ rõ trên mọi hình nền.
+- **Sửa dòng trống trong Cài đặt → Hệ thống:** dòng "Sắp xếp ứng dụng" nay hiển thị chữ.
 
 ## Nâng cấp
 
-- Phiên bản `1.3.4`, `versionCode` 11.
+- Phiên bản `1.3.5`, `versionCode` 12.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -18,10 +18,10 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **Home screen display fix (1.3.3):** icons are no longer cut off at the bottom or hidden under the focus frame; the dock sits right below the clock/calendar instead of over its text.
-- Rows of icons still scroll up behind the clock and fade out there.
+- **Easier to read:** the About window and every dialog have a darker background, and the screen behind is dimmed more, so the text is clear over any wallpaper.
+- **Fixed a blank row in Settings → System:** the "Reorder apps" row now shows its text.
 
 ## Upgrade
 
-- Version `1.3.4`, `versionCode` 11.
+- Version `1.3.5`, `versionCode` 12.
 - Signed with the same keystore as earlier releases, so it installs over them.

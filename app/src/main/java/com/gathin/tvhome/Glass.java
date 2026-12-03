@@ -2,6 +2,9 @@ package com.gathin.tvhome;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.Window;
 
 /**
@@ -30,8 +33,13 @@ final class Glass {
             float density = context.getResources().getDisplayMetrics().density;
             Window window = dialog.getWindow();
             if (window != null) {
-                window.setBackgroundDrawable(new LiquidGlassDrawable(24 * density, density));
-                window.setDimAmount(0.55f);
+                // A dark tint under the glass, and a heavier dim of the screen behind: the text stays easy to read
+                // whatever wallpaper shows through.
+                GradientDrawable tint = new GradientDrawable();
+                tint.setColor(0xF00A0F1F);
+                tint.setCornerRadius(24 * density);
+                window.setBackgroundDrawable(new LayerDrawable(new Drawable[]{tint, new LiquidGlassDrawable(24 * density, density)}));
+                window.setDimAmount(0.75f);
             }
             return dialog;
         }
