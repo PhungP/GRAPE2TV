@@ -561,7 +561,7 @@ final class Config {
         JSONObject json = readOverlay(ctx, file, mounted);
         // "applied" means a theme was pushed; an interface style chosen on the TV is not one.
         boolean themePushed = json != null;
-        json = UiStyle.overlay(json);
+        json = UiStyle.overlay(ctx, json);
         if (json != null) {
             applied = themePushed;
             dock = stringList(json, "dock_apps", dock);

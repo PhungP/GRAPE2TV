@@ -219,13 +219,15 @@
     <string name="library_received">Đã nhận: %1$d</string>
     <string name="done">Xong</string>
     <string name="library_hint">Không mở được? Tắt VPN và dữ liệu di động trên điện thoại, và chắc chắn cả hai cùng một Wi-Fi.</string>
-    <string name="gallery_library_title">Hình nền của tôi</string>
-    <string name="gallery_library_hint">Chọn một ảnh để dùng làm hình nền ngay hoặc xóa.</string>
+    <string name="gallery_library_title">Quản lý ảnh của tôi</string>
+    <string name="gallery_library_hint">Chọn một ảnh để dùng làm hình nền ngay hoặc xóa. Trỏ tới ảnh để xem thông số.</string>
     <string name="gallery_library_empty">Chưa có ảnh nào. Hãy gửi ảnh từ điện thoại trước.</string>
     <string name="gallery_library_pick">Ảnh này</string>
     <string name="lib_use_now">Dùng làm hình nền ngay</string>
     <string name="lib_delete">Xóa</string>
     <string name="lib_delete_confirm">Xóa ảnh này? Không thể hoàn tác.</string>
     <string name="lib_deleted">Đã xóa ảnh</string>
-    <string name="rotate_manage">Xem và xóa ảnh của tôi (%1$d)…</string>
+    <string name="rotate_manage">Quản lý ảnh của tôi (%1$d)…</string>
+    <string name="overlay_state">Lớp phủ hiệu ứng: %1$s</string>
+    <string name="photo_info">%1$s  ·  %2$d × %3$d px (%4$s MP)  ·  %5$s  ·  %6$s</string>
 </resources>

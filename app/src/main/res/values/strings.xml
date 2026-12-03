@@ -253,13 +253,15 @@
     <string name="library_received">Received: %1$d</string>
     <string name="done">Done</string>
     <string name="library_hint">Cannot open it? Turn off VPN and mobile data on the phone and make sure both are on the same Wi-Fi.</string>
-    <string name="gallery_library_title">My wallpapers</string>
-    <string name="gallery_library_hint">Choose a photo to show it now or delete it.</string>
+    <string name="gallery_library_title">Manage my photos</string>
+    <string name="gallery_library_hint">Choose a photo to show it now or delete it. Point at a photo to see its details.</string>
     <string name="gallery_library_empty">There are no photos yet. Send some from your phone first.</string>
     <string name="gallery_library_pick">This photo</string>
     <string name="lib_use_now">Show it as the wallpaper now</string>
     <string name="lib_delete">Delete</string>
     <string name="lib_delete_confirm">Delete this photo? This cannot be undone.</string>
     <string name="lib_deleted">Photo deleted</string>
-    <string name="rotate_manage">View and delete my photos (%1$d)…</string>
+    <string name="rotate_manage">Manage my photos (%1$d)…</string>
+    <string name="overlay_state">Effect overlay: %1$s</string>
+    <string name="photo_info">%1$s  ·  %2$d × %3$d px (%4$s MP)  ·  %5$s  ·  %6$s</string>
 </resources>

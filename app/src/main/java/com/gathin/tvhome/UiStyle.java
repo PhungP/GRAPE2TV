@@ -46,13 +46,23 @@ final class UiStyle {
      * (dock_apps, columns, wallpaper ...) are never touched: the look changes how Home is drawn, not its content.
      * The result may be a new object even when no theme was pushed.
      */
-    static JSONObject overlay(JSONObject theme) {
+    /** Prefs key: the colour overlays on top of the wallpaper (time-of-day tint, glow, shade). Default on. */
+    static final String OVERLAY_KEY = "effects_overlay";
+
+    static boolean overlayEffects(Context ctx) {
+        return ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE).getBoolean(OVERLAY_KEY, true);
+    }
+
+    static JSONObject overlay(Context ctx, JSONObject theme) {
         try {
             JSONObject out = theme == null ? new JSONObject() : new JSONObject(theme.toString());
             out.put("glass_style", Config.GLASS_LIQUID);
             out.put("background_color", "#0A0F1F");
-            out.put("sky_intensity", 60);
-            out.put("ambient_glow", true);
+            boolean effects = overlayEffects(ctx);
+            // Off: nothing is laid over the wallpaper, so a photo shows in its own colours.
+            out.put("sky_intensity", effects ? 60 : 0);
+            out.put("ambient_glow", effects);
+            if (!effects) out.put("cinematic_scrim", 0);
             out.put("app_glow", true);
             out.put("glow_style", "horizon");
             out.put("dock_glass", true);

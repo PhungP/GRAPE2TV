@@ -54,7 +54,7 @@ public final class WallpaperGalleryActivity extends Activity {
     private boolean busy;
     private Adapter adapter;
     private RecyclerView grid;
-    private TextView fhd, uhd, status;
+    private TextView fhd, uhd, status, info;
 
     private static final class Item {
         final int picsumId;
@@ -127,6 +127,16 @@ public final class WallpaperGalleryActivity extends Activity {
         adapter = new Adapter(d);
         grid.setAdapter(adapter);
         card.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        if (mode == MODE_LIBRARY) {
+            // The details of the photo that is focused or pointed at: name, size in pixels, file size, date.
+            info = new TextView(this);
+            info.setTextColor(0xE6FFFFFF);
+            info.setTextSize(14);
+            info.setSingleLine(true);
+            info.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+            info.setPadding(0, Math.round(8 * d), 0, 0);
+            card.addView(info);
+        }
         setContentView(root);
         // First focus goes to the first picture once it has been laid out.
         grid.post(() -> {
@@ -225,6 +235,25 @@ public final class WallpaperGalleryActivity extends Activity {
                 .show();
     }
 
+    /** Shows the details of the photo in cell {@code v} (pointed at, or focused with the remote). */
+    private void showInfo(View v) {
+        if (info == null) return;
+        int pos = grid.getChildAdapterPosition(v);
+        if (pos < 0 || pos >= items.size() || items.get(pos).file == null) return;
+        final File f = items.get(pos).file;
+        pool.execute(() -> {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            String mp = String.format(java.util.Locale.US, "%.1f", o.outWidth * (double) o.outHeight / 1_000_000d);
+            String size = android.text.format.Formatter.formatShortFileSize(this, f.length());
+            String date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                    .format(new java.util.Date(f.lastModified()));
+            String text = getString(R.string.photo_info, f.getName(), o.outWidth, o.outHeight, mp, size, date);
+            main.post(() -> info.setText(text));
+        });
+    }
+
     // ---- choosing --------------------------------------------------------------------------------
 
     private void choose(Item item) {
@@ -319,7 +348,12 @@ public final class WallpaperGalleryActivity extends Activity {
             int gap = Math.round(6 * d);
             lp.setMargins(gap, gap, gap, gap);
             cell.setLayoutParams(lp);
+            cell.setOnHoverListener((v, e) -> {
+                if (e.getActionMasked() == android.view.MotionEvent.ACTION_HOVER_ENTER) showInfo(v);
+                return false;
+            });
             cell.setOnFocusChangeListener((v, focused) -> {
+                if (focused) showInfo(v);
                 v.animate().scaleX(focused ? 1.05f : 1f).scaleY(focused ? 1.05f : 1f).setDuration(120).start();
                 // Above its neighbours while zoomed, or their edges would overlap the ring.
                 v.setTranslationZ(focused ? 8 * d : 0f);

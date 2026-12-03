@@ -41,6 +41,7 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView animationsChoice;
+    private TextView overlayChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
@@ -174,6 +175,12 @@ public final class LauncherSettingsActivity extends Activity {
         }
         onlineWallpaperChoice = findViewById(R.id.onlineWallpaperChoice);
         onlineWallpaperChoice.setOnClickListener(v -> showOnlineWallpaperPicker());
+        overlayChoice = findViewById(R.id.overlayChoice);
+        overlayChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(UiStyle.OVERLAY_KEY, !UiStyle.overlayEffects(this)).apply();
+            changed();
+            refresh();
+        });
         calendarChoice = findViewById(R.id.calendarChoice);
         calendarChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(MonthCalendarView.KEY, !MonthCalendarView.enabled(this)).apply();
@@ -666,6 +673,8 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < clockChoices.length; i++) {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
+        overlayChoice.setText(getString(R.string.overlay_state,
+                getString(UiStyle.overlayEffects(this) ? R.string.on : R.string.off)));
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,
