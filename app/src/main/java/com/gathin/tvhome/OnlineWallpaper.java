@@ -61,6 +61,7 @@ final class OnlineWallpaper {
     static void useCustom(Context context) {
         context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE).edit()
                 .putString(KEY, CUSTOM)
+                .putBoolean(WallpaperLibrary.ROTATE_KEY, false)   // one way to choose the picture at a time
                 .putLong(Config.SETTINGS_REVISION_KEY, context.getSharedPreferences(Config.SETTINGS_NAME,
                         Context.MODE_PRIVATE).getLong(Config.SETTINGS_REVISION_KEY, 0) + 1).apply();
         context.getSharedPreferences(META, Context.MODE_PRIVATE).edit()

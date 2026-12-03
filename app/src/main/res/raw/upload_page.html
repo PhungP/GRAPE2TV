@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRAPE2TV</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:#fff;padding:28px 20px;text-align:center}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#9aa;margin:0 0 20px;font-size:15px}
+ol{text-align:left;max-width:420px;margin:0 auto 22px;padding-left:22px;color:#dde;font-size:16px;line-height:1.55}
+li{margin-bottom:6px}
+label{display:inline-block;background:#2D9CDB;color:#fff;font-size:19px;padding:16px 30px;border-radius:14px}
+input{display:none}
+#s{margin:22px auto 0;max-width:420px;font-size:16px;line-height:1.6}
+.ok{color:#6fdc8c}.bad{color:#ff8a80}
+.tip{max-width:420px;margin:26px auto 0;color:#8a96a0;font-size:14px;line-height:1.5}
+</style></head><body>
+<h1 id="t"></h1>
+<p class="sub" id="sub"></p>
+<ol id="steps"></ol>
+<label><span id="btn"></span><input id="f" type="file" accept="image/*" multiple></label>
+<div id="s"></div>
+<p class="tip" id="tip"></p>
+<script>
+var vi=(navigator.language||'').toLowerCase().indexOf('vi')===0;
+var L=vi?{
+t:'Hình nền của tôi',
+sub:'Gửi ảnh từ điện thoại lên TV',
+steps:['Bấm nút xanh «Chọn ảnh» bên dưới.','Chọn một hoặc nhiều ảnh trong điện thoại.','Chờ đến khi thấy dấu ✓ «Đã gửi lên TV». Có thể gửi thêm lần nữa.','Xong thì bấm «Xong» trên màn hình TV. Ảnh sẽ tự làm hình nền và đổi theo chu kỳ bạn đã chọn.'],
+btn:'📷 Chọn ảnh',
+send:'Đang gửi ',ok:' ảnh đã gửi lên TV',bad:' ảnh lỗi',
+full:'Thư viện đã đủ 100 ảnh. Hãy xóa bớt trên TV.',
+fail:'Không gửi được. Kiểm tra: điện thoại và TV dùng cùng một Wi-Fi, cửa sổ quét mã vẫn đang mở trên TV, rồi thử lại.',
+unread:'Không đọc được ảnh này trên điện thoại (có thể ảnh đang ở trên đám mây như Google Photos, chưa tải về máy). Hãy tải ảnh về điện thoại hoặc chọn ảnh khác.',
+tip:'Ảnh được thu nhỏ ngay trên điện thoại (tối đa 3840 px) nên gửi rất nhanh. Chỉ gửi ảnh của bạn; ảnh nằm trên TV, không lên internet.'
+}:{
+t:'My wallpapers',
+sub:'Send photos from your phone to the TV',
+steps:['Tap the blue “Choose photos” button below.','Pick one or more photos on your phone.','Wait for the ✓ “Sent to the TV”. You can send more afterwards.','When you are done, press “Done” on the TV. The photos become your wallpaper and change on the interval you chose.'],
+btn:'📷 Choose photos',
+send:'Sending ',ok:' photos sent to the TV',bad:' failed',
+full:'The library already has 100 photos. Delete some on the TV.',
+fail:'Could not send. Check that the phone and the TV are on the same Wi-Fi and the QR window is still open on the TV, then try again.',
+unread:'This photo cannot be read on your phone (it may be in the cloud, such as Google Photos, and not downloaded yet). Download it to the phone or choose another.',
+tip:'Photos are shrunk on your phone (3840 px at most), so sending is quick. Photos stay on the TV and are not uploaded to the internet.'
+};
+document.title='GRAPE2TV';
+document.getElementById('t').textContent=L.t;
+document.getElementById('sub').textContent=L.sub;
+document.getElementById('btn').textContent=L.btn;
+document.getElementById('tip').textContent=L.tip;
+var ol=document.getElementById('steps');
+L.steps.forEach(function(x){var li=document.createElement('li');li.textContent=x;ol.appendChild(li)});
+var f=document.getElementById('f'),s=document.getElementById('s');
+function say(msg,cls){s.className=cls||'';s.textContent=msg}
+function shrink(x){return new Promise(function(done){try{var u=URL.createObjectURL(x),i=new Image();
+i.onload=function(){var m=3840,k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');
+c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+c.toBlob(function(b){URL.revokeObjectURL(u);done({b:b||x,read:true})},'image/jpeg',0.88)};
+i.onerror=function(){done({b:x,read:false})};i.src=u}catch(e){done({b:x,read:false})}})}
+f.onchange=async function(){
+var a=Array.prototype.slice.call(f.files),n=0,bad=0,full=false,down=false,unread=false,why='';
+for(var j=0;j<a.length;j++){
+say(L.send+(j+1)+'/'+a.length+'…');
+var sh=await shrink(a[j]);
+try{var r=await fetch('/__TOKEN__/up',{method:'POST',body:sh.b});
+if(r.ok)n++;else{bad++;if(r.status==507){full=true;break}}}
+catch(e){bad++;why=(e&&e.name?e.name+': ':'')+(e&&e.message?e.message:'');if(sh.read)down=true;else unread=true;break}}
+if(unread&&n==0){say('✗ '+L.unread+(why?'\n('+why+')':''),'bad')}
+else if(down&&n==0){say('✗ '+L.fail+(why?'\n('+why+')':''),'bad')}
+else if(full){say('✓ '+n+L.ok+'\n✗ '+L.full,'bad')}
+else{say((n?'✓ '+n+L.ok:'')+(bad?(n?'\n':'')+'✗ '+bad+L.bad:''),bad&&!n?'bad':'ok')}
+s.style.whiteSpace='pre-line';f.value=''};
+</script></body></html>

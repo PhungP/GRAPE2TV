@@ -1,5 +1,6 @@
 package com.gathin.tvhome;
 
+import android.content.Context;
 import android.graphics.BitmapFactory;
 
 import java.io.BufferedInputStream;
@@ -16,45 +17,53 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * A tiny web server that lives only while the "Upload from phone" dialog is open. The dialog shows its address as
- * a QR code; a phone on the same Wi-Fi opens it, picks a photo and sends it here. The address carries a random
- * code, so nothing else on the network can push a picture, and the server accepts one picture at a time of at
- * most {@link #MAX_BYTES} bytes, which must decode as an image before it replaces the wallpaper.
+ * A tiny web server that lives only while the "My wallpapers" dialog is open. The dialog shows its address as a QR
+ * code; a phone on the same Wi-Fi opens it, picks photos and sends them here, each added to the wallpaper library.
+ * The address carries a random code, so nothing else on the network can push a picture; each picture is at most
+ * {@link #LIBRARY_BYTES} bytes and must decode as an image.
  */
 final class PhoneUploadServer {
-    static final long MAX_BYTES = 40L * 1024 * 1024;
     private static final int[] PORTS = {8686, 8687, 8688, 8689, 0};
+    /** A rejected request's body is read and dropped up to this much, so the phone sees the answer, not a reset. */
+    private static final long DRAIN_MAX = 64L * 1024 * 1024;
 
     interface Listener {
-        /** From a server thread: a picture was saved to the destination file. */
+        /** From a server thread: a picture was saved to the library. */
         void onUploaded();
     }
 
-    /** The single picture to replace, or null in library mode. */
-    private final File dest;
-    /** Library mode: every picture is added to this folder (up to {@link #LIBRARY_MAX} of them). */
+    /** Every picture is added to this folder (up to {@link #LIBRARY_MAX} of them). */
     private final File library;
+    private final Context context;
     static final int LIBRARY_MAX = 100;
     private static final long LIBRARY_BYTES = 10L * 1024 * 1024;   // what WallpaperRotation.images accepts
     private final Listener listener;
     private final String token;
     private ServerSocket server;
     private volatile boolean running;
+    private final AtomicInteger counter = new AtomicInteger();
+    /**
+     * One thread per connection. Phone browsers open spare connections that sit idle until they time out; served one
+     * at a time, such a connection kept the real request waiting for up to 20 seconds.
+     */
+    private final ThreadPoolExecutor workers = new ThreadPoolExecutor(0, 8, 10, TimeUnit.SECONDS,
+            new SynchronousQueue<>(), r -> {
+        Thread t = new Thread(r, "tvhome-upload-conn");
+        t.setDaemon(true);
+        return t;
+    });
 
-    PhoneUploadServer(File dest, Listener listener) {
-        this(dest, null, listener);
-    }
-
-    /** Library mode: the phone may send several pictures, each saved as a new file in {@code library}. */
-    static PhoneUploadServer forLibrary(File library, Listener listener) {
-        return new PhoneUploadServer(null, library, listener);
-    }
-
-    private PhoneUploadServer(File dest, File library, Listener listener) {
-        this.dest = dest;
+    PhoneUploadServer(Context context, File library, Listener listener) {
+        this.context = context.getApplicationContext();
         this.library = library;
         this.listener = listener;
         byte[] raw = new byte[5];
@@ -84,6 +93,7 @@ final class PhoneUploadServer {
 
     void stop() {
         running = false;
+        workers.shutdownNow();
         try {
             if (server != null) server.close();
         } catch (IOException e) {
@@ -98,18 +108,31 @@ final class PhoneUploadServer {
         return "http://" + ip + ":" + server.getLocalPort() + "/" + token;
     }
 
+    /**
+     * The TV's Wi-Fi or Ethernet address on the local network. Virtual and tunnel interfaces (VPN, Wi-Fi Direct,
+     * mobile data) are skipped when a real one exists, since a phone on the Wi-Fi could not reach them.
+     */
     static String localAddress() {
+        String best = null;
+        int bestRank = Integer.MAX_VALUE;
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!ni.isUp() || ni.isLoopback() || ni.isVirtual()) continue;
+                String name = ni.getName().toLowerCase(java.util.Locale.ROOT);
+                int rank = name.startsWith("wlan") ? 0 : name.startsWith("eth") ? 1
+                        : name.contains("tun") || name.contains("ppp") || name.contains("p2p")
+                        || name.contains("rmnet") || name.contains("dummy") ? 3 : 2;
                 for (InetAddress a : Collections.list(ni.getInetAddresses())) {
-                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
+                    if (a instanceof Inet4Address && a.isSiteLocalAddress() && rank < bestRank) {
+                        best = a.getHostAddress();
+                        bestRank = rank;
+                    }
                 }
             }
         } catch (IOException | RuntimeException e) {
             // no network
         }
-        return null;
+        return best;
     }
 
     private void serve() {
@@ -117,11 +140,19 @@ final class PhoneUploadServer {
             try {
                 Socket s = server.accept();
                 s.setSoTimeout(20000);
-                handle(s);
+                try {
+                    workers.execute(() -> {
+                        try {
+                            handle(s);
+                        } catch (IOException | RuntimeException e) {
+                            // a bad request must not stop the server
+                        }
+                    });
+                } catch (RuntimeException busy) {
+                    s.close();   // too many connections at once
+                }
             } catch (IOException e) {
                 if (!running) return;
-            } catch (RuntimeException e) {
-                // a bad request must not stop the server
             }
         }
     }
@@ -149,9 +180,11 @@ final class PhoneUploadServer {
             if (path.equals("/" + token) && method.equals("GET")) {
                 respond(out, 200, "text/html; charset=utf-8", page());
             } else if (path.equals("/" + token + "/up") && method.equals("POST")) {
-                if (length <= 0 || length > (library != null ? LIBRARY_BYTES : MAX_BYTES)) {
+                if (length <= 0 || length > LIBRARY_BYTES) {
+                    drain(in, length);
                     respond(out, 413, "text/plain; charset=utf-8", "Too large");
-                } else if (library != null && WallpaperRotation.images(library).size() >= LIBRARY_MAX) {
+                } else if (WallpaperRotation.images(library).size() >= LIBRARY_MAX) {
+                    drain(in, length);
                     respond(out, 507, "text/plain; charset=utf-8", "Full");
                 } else if (receive(in, length)) {
                     respond(out, 200, "text/plain; charset=utf-8", "OK");
@@ -160,13 +193,36 @@ final class PhoneUploadServer {
                     respond(out, 400, "text/plain; charset=utf-8", "Not a picture");
                 }
             } else {
+                if (method.equals("POST")) drain(in, length);
                 respond(out, 404, "text/plain; charset=utf-8", "Not found");
             }
         }
     }
 
+    /** Reads and drops a request body (at most {@link #DRAIN_MAX}) so closing the connection does not reset it. */
+    private static void drain(InputStream in, long length) {
+        if (length <= 0 || length > DRAIN_MAX) return;
+        try {
+            byte[] buf = new byte[16384];
+            long left = length;
+            while (left > 0) {
+                int n = in.read(buf, 0, (int) Math.min(buf.length, left));
+                if (n < 0) return;
+                left -= n;
+            }
+        } catch (IOException e) {
+            // the phone gave up
+        }
+    }
+
+    /** A new file name that sorts in upload order, even for pictures that arrive in the same millisecond. */
+    private File nextFile() {
+        return new File(library, String.format(java.util.Locale.ROOT, "w%013d%03d.jpg",
+                System.currentTimeMillis(), counter.getAndIncrement() % 1000));
+    }
+
     private boolean receive(InputStream in, long length) throws IOException {
-        File target = dest != null ? dest : new File(library, "w" + System.currentTimeMillis() + ".jpg");
+        File target = nextFile();
         File part = new File(target.getPath() + ".upload");
         File dir = part.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) return false;
@@ -182,6 +238,9 @@ final class PhoneUploadServer {
                 f.write(buf, 0, n);
                 left -= n;
             }
+        } catch (IOException e) {
+            part.delete();
+            throw e;
         }
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
@@ -214,54 +273,16 @@ final class PhoneUploadServer {
         out.flush();
     }
 
-    /** The page the phone sees: one button to pick a photo, which is sent as it is. */
+    /** The page the phone sees (res/raw/upload_page.html): steps in the phone's language, then a photo picker. */
     private String page() {
-        if (library != null) return libraryPage();
-        return "<!doctype html><html><head><meta charset=utf-8>"
-                + "<meta name=viewport content='width=device-width,initial-scale=1'>"
-                + "<title>GRAPE2TV</title><style>"
-                + "body{margin:0;font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:36px 20px}"
-                + "h1{font-size:22px;margin:0 0 6px}p{color:#aab;margin:6px 0 26px}"
-                + "label{display:inline-block;background:#2D9CDB;color:#fff;font-size:18px;padding:16px 28px;border-radius:14px}"
-                + "input{display:none}#s{margin-top:24px;font-size:16px}img{max-width:100%;margin-top:18px;border-radius:12px}"
-                + "</style></head><body><h1>GRAPE2TV</h1><p>Chọn ảnh nền cho TV · Pick a wallpaper for your TV</p>"
-                + "<label>📷 Chọn ảnh / Choose photo<input id=f type=file accept='image/*'></label>"
-                + "<div id=s></div><img id=p>"
-                + "<script>var f=document.getElementById('f'),s=document.getElementById('s'),p=document.getElementById('p');"
-                + "f.onchange=function(){var x=f.files[0];if(!x)return;p.src=URL.createObjectURL(x);"
-                + "s.textContent='Đang gửi… / Sending…';"
-                + "fetch('/" + token + "/up',{method:'POST',body:x}).then(function(r){"
-                + "s.textContent=r.ok?'✓ Đã gửi lên TV / Sent to the TV':'✗ Lỗi / Failed ('+r.status+')'})"
-                + ".catch(function(){s.textContent='✗ Lỗi / Failed'})};</script></body></html>";
-    }
-
-    /**
-     * Library page: several photos at once. Each is shrunk in the phone's browser to at most 3840 pixels on its long
-     * side (a 4K TV needs no more), so a big photo is a few hundred KB over Wi-Fi and stays under the TV's size
-     * limit; if the browser cannot do that, the original is sent. Photos go one after another.
-     */
-    private String libraryPage() {
-        return "<!doctype html><html><head><meta charset=utf-8>"
-                + "<meta name=viewport content='width=device-width,initial-scale=1'>"
-                + "<title>GRAPE2TV</title><style>"
-                + "body{margin:0;font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:36px 20px}"
-                + "h1{font-size:22px;margin:0 0 6px}p{color:#aab;margin:6px 0 26px}"
-                + "label{display:inline-block;background:#2D9CDB;color:#fff;font-size:18px;padding:16px 28px;border-radius:14px}"
-                + "input{display:none}#s{margin-top:24px;font-size:16px;line-height:1.6}"
-                + "</style></head><body><h1>GRAPE2TV</h1><p>Thêm ảnh vào thư viện hình nền · Add photos to the wallpaper library</p>"
-                + "<label>📷 Chọn nhiều ảnh / Choose photos<input id=f type=file accept='image/*' multiple></label>"
-                + "<div id=s></div>"
-                + "<script>var f=document.getElementById('f'),s=document.getElementById('s');"
-                + "function shrink(x){return new Promise(function(ok){try{var u=URL.createObjectURL(x),i=new Image();"
-                + "i.onload=function(){var m=3840,k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');"
-                + "c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);"
-                + "c.toBlob(function(b){URL.revokeObjectURL(u);ok(b||x)},'image/jpeg',0.88)};"
-                + "i.onerror=function(){ok(x)};i.src=u}catch(e){ok(x)}})}"
-                + "f.onchange=async function(){var a=Array.prototype.slice.call(f.files),n=0,bad=0;"
-                + "for(var j=0;j<a.length;j++){s.textContent='Đang gửi / Sending '+(j+1)+'/'+a.length+'…';"
-                + "try{var b=await shrink(a[j]);var r=await fetch('/" + token + "/up',{method:'POST',body:b});"
-                + "if(r.ok)n++;else bad++;if(r.status==507){s.textContent='✗ Thư viện đầy / Library full';return}}catch(e){bad++}}"
-                + "s.textContent='✓ '+n+' ảnh đã gửi / sent'+(bad?(' · ✗ '+bad+' lỗi / failed'):'');f.value=''};"
-                + "</script></body></html>";
+        try (InputStream in = context.getResources().openRawResource(R.raw.upload_page)) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            return b.toString("UTF-8").replace("__TOKEN__", token);
+        } catch (IOException e) {
+            return "GRAPE2TV";
+        }
     }
 }

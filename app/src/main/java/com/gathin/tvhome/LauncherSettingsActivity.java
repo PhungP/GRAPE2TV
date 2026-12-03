@@ -223,7 +223,6 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.wallpaperGalleryChoice).setOnClickListener(v -> startActivityForResult(
                 new Intent(this, WallpaperGalleryActivity.class)
                         .putExtra(WallpaperGalleryActivity.EXTRA_MODE, WallpaperGalleryActivity.MODE_ONLINE), REQUEST_GALLERY));
-        findViewById(R.id.wallpaperPhoneChoice).setOnClickListener(v -> QrDialogs.phoneUpload(this, this::wallpaperPicked));
         rotateChoice = findViewById(R.id.rotateChoice);
         rotateChoice.setOnClickListener(v -> {
             boolean on = !WallpaperLibrary.rotateOn(this);
@@ -231,7 +230,7 @@ public final class LauncherSettingsActivity extends Activity {
                 Toast.makeText(this, R.string.rotate_empty, Toast.LENGTH_SHORT).show();
                 return;
             }
-            choices.edit().putBoolean(WallpaperLibrary.ROTATE_KEY, on).apply();
+            WallpaperLibrary.setRotate(this, on);
             changed();
             refresh();
         });
@@ -263,6 +262,8 @@ public final class LauncherSettingsActivity extends Activity {
             Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
         });
         findViewById(R.id.rotateAddChoice).setOnClickListener(v -> QrDialogs.libraryUpload(this, () -> {
+            // Sending photos means wanting them as the wallpaper: switch "My wallpapers" on (and online off).
+            WallpaperLibrary.setRotate(this, true);
             changed();
             refresh();
         }));
@@ -273,7 +274,7 @@ public final class LauncherSettingsActivity extends Activity {
                     .setMessage(getString(R.string.rotate_clear_confirm, count))
                     .setPositiveButton(android.R.string.ok, (d, w) -> {
                         WallpaperLibrary.clear(this);
-                        choices.edit().putBoolean(WallpaperLibrary.ROTATE_KEY, false).apply();
+                        WallpaperLibrary.setRotate(this, false);
                         changed();
                         Toast.makeText(this, R.string.rotate_cleared, Toast.LENGTH_SHORT).show();
                         refresh();
@@ -449,7 +450,10 @@ public final class LauncherSettingsActivity extends Activity {
                 .setTitle(R.string.wallpaper_source_label)
                 .setSingleChoiceItems(labels, Math.max(0, checked), (dialog, which) -> {
                     dialog.dismiss();
-                    choices.edit().putString(OnlineWallpaper.KEY, OnlineWallpaper.ALL[which]).apply();
+                    SharedPreferences.Editor pick = choices.edit().putString(OnlineWallpaper.KEY, OnlineWallpaper.ALL[which]);
+                    // An online source and "My wallpapers" exclude each other.
+                    if (!OnlineWallpaper.OFF.equals(OnlineWallpaper.ALL[which])) pick.putBoolean(WallpaperLibrary.ROTATE_KEY, false);
+                    pick.apply();
                     OnlineWallpaper.invalidate(this);   // choosing a source (again) fetches a new picture
                     changed();
                     refresh();
@@ -803,7 +807,6 @@ public final class LauncherSettingsActivity extends Activity {
                 getString(OnlineWallpaper.is4k(this) ? R.string.quality_4k : R.string.quality_fhd)));
         ((TextView) findViewById(R.id.wallpaperTvChoice)).setText(R.string.wallpaper_tv_row);
         ((TextView) findViewById(R.id.wallpaperGalleryChoice)).setText(R.string.wallpaper_gallery_row);
-        ((TextView) findViewById(R.id.wallpaperPhoneChoice)).setText(R.string.wallpaper_phone_row);
         int libraryCount = WallpaperLibrary.images(this).size();
         boolean rotating = WallpaperLibrary.rotateOn(this) && libraryCount > 0;
         rotateChoice.setText(getString(R.string.rotate_state, getString(rotating ? R.string.on : R.string.off)));

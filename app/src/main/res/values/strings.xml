@@ -233,7 +233,6 @@
     <string name="quality_4k">4K</string>
     <string name="wallpaper_tv_row">Pick a picture from this TV…</string>
     <string name="wallpaper_gallery_row">Browse free online pictures…</string>
-    <string name="wallpaper_phone_row">Upload from phone (QR code)…</string>
     <string name="gallery_online_title">Free pictures</string>
     <string name="gallery_device_title">Pictures on this TV</string>
     <string name="gallery_online_hint">Free photos from Lorem Picsum (Unsplash licence). Pick one; choose Full HD or 4K above.</string>
@@ -242,9 +241,6 @@
     <string name="gallery_device_denied">Allow access to pictures in the TV\'s app settings to list them here.</string>
     <string name="gallery_working">Getting the picture…</string>
     <string name="gallery_failed">Could not get that picture. Check the connection and try again.</string>
-    <string name="upload_title">Upload from phone</string>
-    <string name="upload_steps">Connect your phone to the same Wi-Fi, scan the code with its camera, then choose a photo.</string>
-    <string name="upload_done">Picture received and set as the wallpaper</string>
     <string name="upload_no_server">Could not start the upload service</string>
     <string name="upload_no_network">The TV is not on a local network</string>
     <string name="about_row">About GRAPE2TV</string>
@@ -253,21 +249,22 @@
     <string name="about_fork">A fork of CleanYourTV by Gathin (MIT)</string>
     <string name="about_developer" translatable="false">Developer: Phan Kim Phụng</string>
     <string name="about_copyright" translatable="false">© 2026 Gathin (CleanYourTV, MIT) · © 2026 Phan Kim Phụng (GRAPE2TV changes)</string>
-    <string name="rotation_label">Rotating wallpaper (your photos)</string>
-    <string name="rotate_state">Automatic rotation: %1$s</string>
+    <string name="rotation_label">My wallpapers (photos from your phone)</string>
+    <string name="rotate_state">My wallpapers: %1$s</string>
     <string name="rotate_interval_state">Change every: %1$d minutes</string>
     <string name="rotate_order_state">Order: %1$s</string>
     <string name="rotate_order_random">Random</string>
     <string name="rotate_order_sequential">In sequence</string>
     <string name="rotate_now">Change wallpaper now</string>
-    <string name="rotate_add">Add photos from phone (QR code)…</string>
+    <string name="rotate_add">Send photos from phone (QR code)…</string>
     <string name="rotate_clear">Delete all photos (%1$d)</string>
     <string name="rotate_clear_confirm">Delete all %1$d photos in the wallpaper library? This cannot be undone.</string>
     <string name="rotate_cleared">Library emptied</string>
     <string name="rotate_empty">Add at least one photo first</string>
     <string name="rotate_one_photo">Only one photo: there is nothing to rotate to yet</string>
-    <string name="library_upload_title">Add photos to the library</string>
-    <string name="library_steps">Connect your phone to the same Wi-Fi, scan the code, then choose one or more photos. You can close this when you are done.</string>
+    <string name="library_upload_title">My wallpapers – send photos from your phone</string>
+    <string name="library_steps">1. Connect your phone to the same Wi-Fi as this TV.\n2. Open the phone camera and scan the QR code (or type the address below into the phone browser).\n3. On the phone tap “Choose photos” and pick one or more photos.\n4. Wait until “Received” below goes up, then press Done.</string>
     <string name="library_received">Received: %1$d</string>
     <string name="done">Done</string>
+    <string name="library_hint">Cannot open it? Turn off VPN and mobile data on the phone and make sure both are on the same Wi-Fi.</string>
 </resources>

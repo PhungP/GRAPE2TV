@@ -33,6 +33,16 @@ final class WallpaperLibrary {
         return context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
     }
 
+    /**
+     * Turns "My wallpapers" on or off. They and the online sources are two ways to choose the picture, so turning
+     * mine on switches the online source off.
+     */
+    static void setRotate(Context context, boolean on) {
+        SharedPreferences.Editor e = prefs(context).edit().putBoolean(ROTATE_KEY, on);
+        if (on) e.putString(OnlineWallpaper.KEY, OnlineWallpaper.OFF);
+        e.apply();
+    }
+
     static boolean rotateOn(Context context) {
         return prefs(context).getBoolean(ROTATE_KEY, false);
     }

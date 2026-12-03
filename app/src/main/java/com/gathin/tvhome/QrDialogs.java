@@ -42,55 +42,6 @@ final class QrDialogs {
         return t;
     }
 
-    /** Starts the upload server and shows its address as a QR code until the dialog is closed or a picture arrives. */
-    static void phoneUpload(Activity activity, Runnable onUploaded) {
-        float d = activity.getResources().getDisplayMetrics().density;
-        // The listener needs the dialog, so it is wired through a holder.
-        final AlertDialog[] holder = new AlertDialog[1];
-        PhoneUploadServer srv = new PhoneUploadServer(OnlineWallpaper.file(activity), () -> activity.runOnUiThread(() -> {
-            if (activity.isDestroyed()) return;
-            OnlineWallpaper.useCustom(activity);
-            if (holder[0] != null) holder[0].dismiss();
-            Toast.makeText(activity, R.string.upload_done, Toast.LENGTH_LONG).show();
-            onUploaded.run();
-        }));
-        if (!srv.start()) {
-            Toast.makeText(activity, R.string.upload_no_server, Toast.LENGTH_LONG).show();
-            return;
-        }
-        String url = srv.url();
-        if (url == null) {
-            srv.stop();
-            Toast.makeText(activity, R.string.upload_no_network, Toast.LENGTH_LONG).show();
-            return;
-        }
-        // QR on the left, instructions on the right: fits a wide, short TV screen.
-        LinearLayout box = new LinearLayout(activity);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = Math.round(20 * d);
-        box.setPadding(pad, pad / 2, pad, 0);
-        ImageView qr = qrView(activity, url, 190);
-        if (qr != null) box.addView(qr);
-        LinearLayout text = new LinearLayout(activity);
-        text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(pad, 0, 0, 0);
-        TextView steps = line(activity, activity.getString(R.string.upload_steps), 14, 0xFFDDE3E8);
-        steps.setGravity(Gravity.START);
-        TextView address = line(activity, url.replace("http://", ""), 14, 0xFF74C7FF);
-        address.setGravity(Gravity.START);
-        text.addView(steps);
-        text.addView(address);
-        box.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        holder[0] = new AlertDialog.Builder(activity)
-                .setTitle(R.string.upload_title)
-                .setView(box)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setOnDismissListener(x -> srv.stop())
-                .create();
-        holder[0].show();
-    }
-
     /**
      * Starts the library upload server (several photos, each added to the wallpaper library) and shows its address as
      * a QR code. The dialog stays open while pictures arrive, counting them; {@code onDone} runs when it is closed
@@ -100,7 +51,7 @@ final class QrDialogs {
         float d = activity.getResources().getDisplayMetrics().density;
         final int[] received = {0};
         final TextView[] counter = new TextView[1];
-        PhoneUploadServer srv = PhoneUploadServer.forLibrary(WallpaperLibrary.dir(activity), () -> activity.runOnUiThread(() -> {
+        PhoneUploadServer srv = new PhoneUploadServer(activity, WallpaperLibrary.dir(activity), () -> activity.runOnUiThread(() -> {
             if (activity.isDestroyed()) return;
             received[0]++;
             if (counter[0] != null) counter[0].setText(activity.getString(R.string.library_received, received[0]));
@@ -134,10 +85,15 @@ final class QrDialogs {
         text.addView(steps);
         text.addView(address);
         text.addView(counter[0]);
+        TextView hint = line(activity, activity.getString(R.string.library_hint), 12, 0xFFACB8C1);
+        hint.setGravity(Gravity.START);
+        text.addView(hint);
         box.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.addView(box);
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.library_upload_title)
-                .setView(box)
+                .setView(scroll)
                 .setPositiveButton(R.string.done, null)
                 .setOnDismissListener(x -> {
                     srv.stop();
