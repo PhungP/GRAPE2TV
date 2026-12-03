@@ -12,9 +12,9 @@
         android:layout_width="380dp"
         android:layout_height="match_parent"
         android:layout_gravity="top|end"
-        android:layout_marginTop="64dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="28dp">
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="20dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -52,7 +52,6 @@
 
         <TextView android:id="@+id/hdrAppearance" style="@style/SettingsGroup" android:text="@string/group_appearance" />
         <LinearLayout android:id="@+id/grpAppearance" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="2dp">
-        <TextView android:id="@+id/styleChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView style="@style/SettingsLabel" android:text="@string/columns_label" />
         <LinearLayout style="@style/SettingsSegments">
             <TextView android:id="@+id/columns4" style="@style/SettingsColumnChoice" android:text="4" />

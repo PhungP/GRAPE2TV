@@ -157,6 +157,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/homeColumn"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
@@ -168,6 +169,7 @@
 
         <!-- No clipping down to the pills: with advanced effects a focused pill scales up past its row. -->
         <RelativeLayout
+            android:id="@+id/topHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipChildren="false"
@@ -383,6 +385,7 @@
 
         <!-- The wrapper clips at the grid's edge; the grid itself must not clip so scaled tiles can overflow their cells. -->
         <FrameLayout
+            android:id="@+id/gridWrap"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"

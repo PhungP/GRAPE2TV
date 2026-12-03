@@ -91,7 +91,7 @@ final class QrDialogs {
         box.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
         scroll.addView(box);
-        new AlertDialog.Builder(activity)
+        Glass.builder(activity)
                 .setTitle(R.string.library_upload_title)
                 .setView(scroll)
                 .setPositiveButton(R.string.done, null)
@@ -122,7 +122,7 @@ final class QrDialogs {
         box.addView(line(activity, activity.getString(R.string.about_developer), 15, 0xFFFFFFFF));
         box.addView(line(activity, activity.getString(R.string.about_fork), 12, 0xFFACB8C1));
         box.addView(line(activity, activity.getString(R.string.about_copyright), 12, 0xFFACB8C1));
-        new AlertDialog.Builder(activity)
+        Glass.builder(activity)
                 .setTitle(R.string.about_title)
                 .setView(box)
                 .setPositiveButton(android.R.string.ok, null)

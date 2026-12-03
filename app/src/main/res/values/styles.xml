@@ -85,4 +85,15 @@
         <item name="android:textColor">#FFACB8C1</item>
         <item name="android:textSize">12sp</item>
     </style>
+
+    <!-- Dialogs: Liquid Glass. The window's glass background is set in Glass.builder. -->
+    <style name="GlassDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:textColorPrimary">#FFFFFFFF</item>
+        <item name="android:textColorSecondary">#CCFFFFFF</item>
+        <item name="android:textColorAlertDialogListItem">#FFFFFFFF</item>
+        <item name="android:colorAccent">#FF8AD0FF</item>
+        <item name="android:windowIsFloating">true</item>
+    </style>
 </resources>

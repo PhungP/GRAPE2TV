@@ -27,6 +27,8 @@ final class TopFade extends RecyclerView.ItemDecoration {
     private final float gap;
     private final Paint paint = new Paint();
     private float shaderHeight = -1f;
+    /** Height of the grid's top part that lies behind the header; 0 keeps the fade at the grid's own top edge. */
+    private int overlap;
 
     private TopFade(float length, int cutFrom, float gap) {
         this.length = length;
@@ -41,9 +43,16 @@ final class TopFade extends RecyclerView.ItemDecoration {
      *                bottom edge (the dock row's size, so the dock itself is never cut), or -1 to leave rows alone
      * @param gap     pixels of air kept above the first hidden row
      */
-    static void attach(RecyclerView grid, float length, int cutFrom, float gap) {
+    static TopFade attach(RecyclerView grid, float length, int cutFrom, float gap) {
         grid.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        grid.addItemDecoration(new TopFade(length, cutFrom, gap));
+        TopFade fade = new TopFade(length, cutFrom, gap);
+        grid.addItemDecoration(fade);
+        return fade;
+    }
+
+    /** The grid reaches this many pixels up behind the header: rows fade out over the last part of that. */
+    void setOverlap(int px) {
+        overlap = px;
     }
 
     /** How tall the fade is after scrolling {@code scrolled} pixels: nothing at rest, then up to {@code length}. */
@@ -53,6 +62,22 @@ final class TopFade extends RecyclerView.ItemDecoration {
 
     @Override
     public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+        if (overlap > 0 && length > 0f) {
+            // Rows scrolled up behind the clock: gone above the fade, fading in down to the header's bottom edge.
+            if (parent.computeVerticalScrollOffset() > 0) {
+                float len = Math.min(length, overlap);
+                float top = overlap - len;
+                if (top > 0f) {
+                    paint.setShader(null);
+                    c.drawRect(0f, 0f, parent.getWidth(), top, paint);
+                }
+                paint.setShader(new LinearGradient(0f, top, 0f, overlap, 0xFF000000, 0x00000000, Shader.TileMode.CLAMP));
+                c.drawRect(0f, top, parent.getWidth(), overlap, paint);
+                shaderHeight = -1f;
+            }
+            if (cutFrom >= 0) cutPartialRows(c, parent);
+            return;
+        }
         float fade = length > 0f ? height(parent.computeVerticalScrollOffset(), length) : 0f;
         if (fade > 0f) {
             if (fade != shaderHeight) {

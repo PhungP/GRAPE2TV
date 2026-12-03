@@ -59,7 +59,7 @@ final class NowPlayingPanel {
         View root = activity.getLayoutInflater().inflate(R.layout.dialog_now_playing, null);
         dialog.setContentView(root);
         card = root.findViewById(R.id.npCard);
-        float radius = (UiStyle.XPERIA.equals(UiStyle.normalize(style)) ? 18 : 30) * density;
+        float radius = 30 * density;
         card.setBackground(new LiquidGlassDrawable(radius, density));
         int screenW = activity.getResources().getDisplayMetrics().widthPixels;
         ViewGroup.LayoutParams lp = card.getLayoutParams();

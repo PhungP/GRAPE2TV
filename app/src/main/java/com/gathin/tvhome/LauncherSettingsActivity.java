@@ -32,17 +32,6 @@ public final class LauncherSettingsActivity extends Activity {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale
     }
 
-    /** Where the gear is (set by Home as it opens this screen): the card hangs under it, at the right edge. */
-    private static int anchorBottomPx = -1, anchorEndPx = -1;
-
-    static void anchorTo(View gear, View home) {
-        int[] g = new int[2], h = new int[2];
-        gear.getLocationOnScreen(g);
-        home.getLocationOnScreen(h);
-        anchorBottomPx = g[1] + gear.getHeight() + Math.round(6 * gear.getResources().getDisplayMetrics().density);
-        anchorEndPx = Math.max(0, home.getWidth() - (g[0] - h[0] + gear.getWidth()));
-    }
-
     static final String EXTRA_REORDER = "com.gathin.tvhome.extra.REORDER_FROM_SETTINGS";
     private SharedPreferences choices;
     private final TextView[] columnChoices = new TextView[4];
@@ -55,7 +44,6 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
-    private TextView styleChoice;
     private TextView weatherChoice;
     private TextView weatherPlaceChoice;
     private TextView nowPlayingChoice;
@@ -82,14 +70,7 @@ public final class LauncherSettingsActivity extends Activity {
         float density = getResources().getDisplayMetrics().density;
         findViewById(R.id.settingsRoot).setBackground(BlurBackdrop.drawable(getResources(), BlurBackdrop.take()));
         View card = findViewById(R.id.settingsCard);
-        card.setBackground(UiStyle.XPERIA.equals(UiStyle.chosen(this)) ? UiStyle.panel(UiStyle.XPERIA, density)
-                : new LiquidGlassDrawable(22 * density, density));
-        if (anchorBottomPx > 0) {
-            android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) card.getLayoutParams();
-            lp.topMargin = anchorBottomPx;
-            lp.setMarginEnd(Math.max(Math.round(8 * density), anchorEndPx));
-            card.setLayoutParams(lp);
-        }
+        card.setBackground(new LiquidGlassDrawable(22 * density, density));
         setUpGroups();
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         Config config = Config.load(this);
@@ -178,7 +159,7 @@ public final class LauncherSettingsActivity extends Activity {
             if (advancedEffects) {
                 setAdvanced(false);
             } else {
-                new AlertDialog.Builder(this)
+                Glass.builder(this)
                         .setTitle(R.string.advanced_effects)
                         .setMessage(R.string.advanced_effects_warning)
                         .setPositiveButton(R.string.enable, (dialog, which) -> setAdvanced(true))
@@ -274,7 +255,7 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.rotateClearChoice).setOnClickListener(v -> {
             int count = WallpaperLibrary.images(this).size();
             if (count == 0) return;
-            new android.app.AlertDialog.Builder(this)
+            Glass.builder(this)
                     .setMessage(getString(R.string.rotate_clear_confirm, count))
                     .setPositiveButton(android.R.string.ok, (d, w) -> {
                         WallpaperLibrary.clear(this);
@@ -289,8 +270,6 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.aboutChoice).setOnClickListener(v -> QrDialogs.about(this));
         updateChoice = findViewById(R.id.updateChoice);
         updateChoice.setOnClickListener(v -> checkForUpdate());
-        styleChoice = findViewById(R.id.styleChoice);
-        styleChoice.setOnClickListener(v -> showStylePicker());
         weatherChoice = findViewById(R.id.weatherChoice);
         weatherChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(Weather.KEY, !Weather.enabled(this)).apply();
@@ -317,7 +296,7 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
-            choices.edit().remove(UiStyle.KEY).remove(Weather.KEY).remove(Weather.PLACE_NAME_KEY).remove(Weather.PLACE_LAT_KEY)
+            choices.edit().remove(Weather.KEY).remove(Weather.PLACE_NAME_KEY).remove(Weather.PLACE_LAT_KEY)
                     .remove(Weather.PLACE_LON_KEY).remove(NowPlaying.KEY)
                     .remove(OnlineWallpaper.KEY).remove(OnlineWallpaper.QUALITY_KEY).remove(MonthCalendarView.KEY).remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
@@ -418,7 +397,7 @@ public final class LauncherSettingsActivity extends Activity {
         String[] labels = new String[OnlineWallpaper.ALL.length];
         for (int i = 0; i < labels.length; i++) labels[i] = wallpaperLabel(OnlineWallpaper.ALL[i]);
         int checked = java.util.Arrays.asList(OnlineWallpaper.ALL).indexOf(OnlineWallpaper.chosen(this));
-        new AlertDialog.Builder(this)
+        Glass.builder(this)
                 .setTitle(R.string.wallpaper_source_label)
                 .setSingleChoiceItems(labels, Math.max(0, checked), (dialog, which) -> {
                     dialog.dismiss();
@@ -461,7 +440,7 @@ public final class LauncherSettingsActivity extends Activity {
     private void showUpdateDialog(Updater.Release release) {
         String notes = release.notes == null ? "" : release.notes.trim();
         if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
-        new AlertDialog.Builder(this)
+        Glass.builder(this)
                 .setTitle(getString(R.string.update_available_title, release.version))
                 .setMessage(getString(R.string.update_available_body, Updater.currentVersion(this), notes))
                 .setPositiveButton(R.string.update_download, (d, w) -> startUpdate(release))
@@ -511,30 +490,6 @@ public final class LauncherSettingsActivity extends Activity {
         });
     }
 
-    private void showStylePicker() {
-        String[] labels = {getString(R.string.ui_style_default), getString(R.string.ui_style_liquid_glass),
-                getString(R.string.ui_style_xperia)};
-        int checked = java.util.Arrays.asList(UiStyle.ALL).indexOf(UiStyle.chosen(this));
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.ui_style_label)
-                .setSingleChoiceItems(labels, Math.max(0, checked), (dialog, which) -> {
-                    dialog.dismiss();
-                    choices.edit().putString(UiStyle.KEY, UiStyle.ALL[which]).apply();
-                    changed();
-                    refresh();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private String styleLabel() {
-        switch (UiStyle.chosen(this)) {
-            case UiStyle.LIQUID_GLASS: return getString(R.string.ui_style_liquid_glass);
-            case UiStyle.XPERIA: return getString(R.string.ui_style_xperia);
-            default: return getString(R.string.ui_style_default);
-        }
-    }
-
     private void reverseRow(TextView[] views) {
         LinearLayout row = (LinearLayout) views[0].getParent();
         row.removeAllViews();
@@ -562,7 +517,7 @@ public final class LauncherSettingsActivity extends Activity {
             labels[i + 1] = apps.get(i)[0];
             if (apps.get(i)[1].equals(current)) checked = i + 1;
         }
-        new AlertDialog.Builder(this)
+        Glass.builder(this)
                 .setTitle(R.string.open_on_start_label)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
@@ -602,7 +557,7 @@ public final class LauncherSettingsActivity extends Activity {
         input.setHint(R.string.weather_place_example);
         input.setText(typed);
         input.setSelection(input.length());
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+        AlertDialog.Builder builder = Glass.builder(this)
                 .setTitle(R.string.weather_place_title)
                 .setMessage(R.string.weather_place_message)
                 .setPositiveButton(R.string.weather_place_search,
@@ -658,7 +613,7 @@ public final class LauncherSettingsActivity extends Activity {
                 } else {
                     String[] labels = new String[result.size()];
                     for (int i = 0; i < labels.length; i++) labels[i] = result.get(i).label();
-                    new AlertDialog.Builder(this)
+                    Glass.builder(this)
                             .setTitle(R.string.weather_place_pick)
                             .setItems(labels, (dialog, which) -> saveWeatherPlace(result.get(which)))
                             .setNegativeButton(android.R.string.cancel, null)
@@ -718,7 +673,6 @@ public final class LauncherSettingsActivity extends Activity {
         advancedChoice.setEnabled(animations);
         advancedChoice.setAlpha(animations ? 1f : 0.5f);
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
-        styleChoice.setText(getString(R.string.ui_style_state, styleLabel()));
         weatherChoice.setText(getString(R.string.weather_state,
                 getString(Weather.enabled(this) ? R.string.on : R.string.off)));
         weatherPlaceChoice.setText(getString(R.string.weather_place_state, Weather.hasPicked(this)
@@ -756,7 +710,7 @@ public final class LauncherSettingsActivity extends Activity {
 
     private boolean hasOnTvChoices() {
         return choices.contains(OnlineWallpaper.KEY) || choices.contains(WallpaperLibrary.ROTATE_KEY) || choices.contains(WallpaperLibrary.INTERVAL_KEY) || choices.contains(WallpaperLibrary.ORDER_KEY) || choices.contains(OnlineWallpaper.QUALITY_KEY) || choices.contains(MonthCalendarView.KEY)
-                || choices.contains(UiStyle.KEY) || choices.contains(Weather.KEY) || choices.contains(Weather.PLACE_LAT_KEY) || choices.contains(NowPlaying.KEY)
+                || choices.contains(Weather.KEY) || choices.contains(Weather.PLACE_LAT_KEY) || choices.contains(NowPlaying.KEY)
                 || choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)

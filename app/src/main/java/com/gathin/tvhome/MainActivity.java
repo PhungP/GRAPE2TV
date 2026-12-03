@@ -144,6 +144,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private AppAdapter adapter;
     private RecyclerView grid;
+    /** Pixels of the grid that lie behind the clock header, so rows scroll up under it and fade there. */
+    private int gridOverlap;
+    private TopFade topFade;
     private FrameLayout root;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
@@ -672,7 +675,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 // in still stops at the padding line, clear of the screen edge, as before.
                 int limitBottom = getHeight() - getPaddingBottom();
                 int dy;
-                if (top < 0) dy = top;
+                if (top < gridOverlap) dy = top - gridOverlap;
                 else if (bottom <= getHeight()) dy = 0;
                 else dy = Math.min(top, bottom - limitBottom);
                 if (dy == 0) return false;
@@ -703,7 +706,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // The top fade (fade_rows) and, in a vertical grid, hiding the rows the bottom edge would show only part of.
         // The paint's colour is opaque black under DST_OUT, so the shader is only needed for the fade.
         if (cfg.fadeRows || !singleRow) {
-            TopFade.attach(grid, cfg.fadeRows ? 72 * density : 0f, singleRow ? -1 : (dockRow ? COLUMNS : 0), 4 * density);
+            topFade = TopFade.attach(grid, cfg.fadeRows ? 72 * density : 0f, singleRow ? -1 : (dockRow ? COLUMNS : 0), 4 * density);
+        }
+        // Rows scroll up behind the clock and fade there: the grid reaches up to the top of the screen column and
+        // the header (drawn above it) stays on top. The grid's top padding grows by the same amount, so at rest
+        // nothing moves.
+        if (cfg.fadeRows && !singleRow) {
+            View header = findViewById(R.id.topHeader);
+            View wrap = findViewById(R.id.gridWrap);
+            header.setTranslationZ(2 * density);
+            header.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int overlap = b + (int) (10 * density);
+                if (overlap == gridOverlap) return;
+                wrap.post(() -> {
+                    gridOverlap = overlap;
+                    AppAdapter.topOverlapPx = overlap;
+                    if (topFade != null) topFade.setOverlap(overlap);
+                    ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) wrap.getLayoutParams();
+                    lp.topMargin = -(header.getBottom());
+                    wrap.setLayoutParams(lp);
+                });
+            });
+        } else {
+            AppAdapter.topOverlapPx = 0;
         }
         // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
         if (animations && !reducedMotion) {
@@ -721,7 +746,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
         int rowsBelowDock = cfg.rowsBelowDock;
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int h = b - t;
+            int h = b - t - gridOverlap;   // the part of the grid below the header; the rest lies behind it
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
             int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
             int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
@@ -740,6 +765,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
+            want += gridOverlap;
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -2839,8 +2865,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (intent != null && intent.getComponent() != null
                 && LauncherSettingsActivity.class.getName().equals(intent.getComponent().getClassName())) {
             BlurBackdrop.capture(this);
-            View gear = findViewById(R.id.btnSettings);
-            if (gear != null && gear.getWidth() > 0) LauncherSettingsActivity.anchorTo(gear, getWindow().getDecorView());
         }
         super.startActivityForResult(intent, requestCode, options);
     }
@@ -2920,7 +2944,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Gives every top-bar pill the shape of the chosen interface style; the default style keeps pill_bg. */
     private void applyUiStylePills() {
-        if (UiStyle.DEFAULT.equals(uiStyle)) return;
         List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop,
                 findViewById(R.id.btnSettings), btnNowPlaying));
         pills.addAll(topAppButtons);

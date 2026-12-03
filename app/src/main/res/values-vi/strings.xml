@@ -123,11 +123,6 @@
     <string name="clock_format_12">12 giờ</string>
     <string name="clock_format_24">24 giờ</string>
     <!-- Kiểu giao diện, thời tiết và đang phát -->
-    <string name="ui_style_label">Kiểu giao diện</string>
-    <string name="ui_style_state">Kiểu giao diện: %1$s</string>
-    <string name="ui_style_default">Mặc định</string>
-    <string name="ui_style_liquid_glass">Liquid Glass</string>
-    <string name="ui_style_xperia">Sony Xperia</string>
     <string name="weather_state">Thời tiết địa phương: %1$s</string>
     <string name="wx_clear">Trời quang</string>
     <string name="wx_partly">Ít mây</string>

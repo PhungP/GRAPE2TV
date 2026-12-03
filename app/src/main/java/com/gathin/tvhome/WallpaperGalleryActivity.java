@@ -6,7 +6,13 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.view.ViewOutlineProvider;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,9 +20,7 @@ import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
-import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -48,7 +52,8 @@ public final class WallpaperGalleryActivity extends Activity {
     private final List<Item> items = new ArrayList<>();
     private int mode;
     private boolean busy;
-    private BaseAdapter adapter;
+    private Adapter adapter;
+    private RecyclerView grid;
     private TextView fhd, uhd, status;
 
     private static final class Item {
@@ -75,11 +80,18 @@ public final class WallpaperGalleryActivity extends Activity {
         float d = getResources().getDisplayMetrics().density;
         thumbs = new LruCache<>(48);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xF0101214);
-        int pad = Math.round(28 * d);
-        root.setPadding(pad, Math.round(20 * d), pad, Math.round(12 * d));
+        // Liquid Glass: a glass card over the blurred snapshot of Home that was taken as Settings opened.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackground(BlurBackdrop.drawable(getResources(), BlurBackdrop.take()));
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(new LiquidGlassDrawable(26 * d, d));
+        int pad = Math.round(24 * d);
+        card.setPadding(pad, Math.round(18 * d), pad, Math.round(14 * d));
+        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(-1, -1);
+        int side = Math.round(40 * d), vert = Math.round(24 * d);
+        cardLp.setMargins(side, vert, side, vert);
+        root.addView(card, cardLp);
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -97,37 +109,37 @@ public final class WallpaperGalleryActivity extends Activity {
             header.addView(uhd);
             syncChips();
         }
-        root.addView(header);
+        card.addView(header);
 
         status = new TextView(this);
-        status.setTextColor(0xFFACB8C1);
+        status.setTextColor(0xCCFFFFFF);
         status.setTextSize(14);
         status.setPadding(0, Math.round(4 * d), 0, Math.round(10 * d));
-        root.addView(status);
+        card.addView(status);
 
-        GridView grid = new GridView(this);
-        grid.setNumColumns(COLUMNS);
-        grid.setHorizontalSpacing(Math.round(12 * d));
-        grid.setVerticalSpacing(Math.round(12 * d));
+        grid = new RecyclerView(this);
+        grid.setLayoutManager(new GridLayoutManager(this, COLUMNS));
         grid.setClipToPadding(false);
-        grid.setPadding(Math.round(4 * d), Math.round(4 * d), Math.round(4 * d), Math.round(4 * d));
-        grid.setSelector(android.R.color.transparent);
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        // Room around the cells for the focus ring and its zoom, so neither is cut off by the list's edge.
+        int ring = Math.round(8 * d);
+        grid.setPadding(ring, ring, ring, ring);
+        grid.setItemAnimator(null);
         adapter = new Adapter(d);
         grid.setAdapter(adapter);
-        grid.setOnItemClickListener((p, v, position, id) -> choose(items.get(position)));
-        grid.setOnItemLongClickListener((p, v, position, id) -> {
-            choose(items.get(position));
-            return true;
-        });
-        root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        card.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
-        grid.requestFocus();
+        // First focus goes to the first picture once it has been laid out.
+        grid.post(() -> {
+            RecyclerView.ViewHolder first = grid.findViewHolderForAdapterPosition(0);
+            if (first != null) first.itemView.requestFocus();
+            else grid.requestFocus();
+        });
 
         if (mode == MODE_ONLINE) {
             for (int id : ONLINE_IDS) items.add(new Item(id, null));
             status.setText(R.string.gallery_online_hint);
             adapter.notifyDataSetChanged();
+            focusFirst();
         } else {
             loadLibrary();
         }
@@ -140,6 +152,14 @@ public final class WallpaperGalleryActivity extends Activity {
         super.onDestroy();
     }
 
+    /** Puts the focus on the first picture (after the grid has been filled and laid out). */
+    private void focusFirst() {
+        grid.post(() -> {
+            RecyclerView.ViewHolder first = grid.findViewHolderForAdapterPosition(0);
+            if (first != null) first.itemView.requestFocus();
+        });
+    }
+
     private TextView chip(String text, float d) {
         TextView t = new TextView(this);
         t.setText(text);
@@ -148,8 +168,8 @@ public final class WallpaperGalleryActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setClickable(true);
-        t.setBackgroundResource(R.drawable.settings_choice_bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(84 * d), Math.round(40 * d));
+        t.setBackground(UiStyle.pill(null, d));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(84 * d), Math.round(42 * d));
         lp.setMarginStart(Math.round(8 * d));
         t.setLayoutParams(lp);
         return t;
@@ -162,8 +182,8 @@ public final class WallpaperGalleryActivity extends Activity {
 
     private void syncChips() {
         boolean k = OnlineWallpaper.is4k(this);
-        fhd.setSelected(!k);
-        uhd.setSelected(k);
+        fhd.setActivated(!k);
+        uhd.setActivated(k);
     }
 
     // ---- the owner's pictures ---------------------------------------------------------------------
@@ -173,11 +193,12 @@ public final class WallpaperGalleryActivity extends Activity {
         for (File f : WallpaperLibrary.images(this)) items.add(new Item(0, f));
         status.setText(items.isEmpty() ? getString(R.string.gallery_library_empty) : getString(R.string.gallery_library_hint));
         adapter.notifyDataSetChanged();
+        focusFirst();
     }
 
     /** Ask what to do with one of the owner's pictures: show it now, delete it, or nothing. */
     private void libraryChoice(Item item) {
-        new AlertDialog.Builder(this)
+        Glass.builder(this)
                 .setTitle(R.string.gallery_library_pick)
                 .setItems(new CharSequence[]{getString(R.string.lib_use_now), getString(R.string.lib_delete)}, (dialog, which) -> {
                     if (which == 0) {
@@ -186,7 +207,7 @@ public final class WallpaperGalleryActivity extends Activity {
                         Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
                         finish();
                     } else {
-                        new AlertDialog.Builder(this)
+                        Glass.builder(this)
                                 .setMessage(R.string.lib_delete_confirm)
                                 .setPositiveButton(R.string.lib_delete, (d2, w2) -> {
                                     WallpaperLibrary.delete(this, item.file);
@@ -237,56 +258,90 @@ public final class WallpaperGalleryActivity extends Activity {
 
     // ---- grid ------------------------------------------------------------------------------------
 
-    private final class Adapter extends BaseAdapter {
+    /** A cell: a glass tile; focused, it grows a little and gets a bright white ring so it is easy to see. */
+    private StateListDrawable cellBackground(float d) {
+        StateListDrawable list = new StateListDrawable();
+        GradientDrawable focused = new GradientDrawable();
+        focused.setCornerRadius(16 * d);
+        focused.setColor(0x66FFFFFF);
+        focused.setStroke(Math.round(4 * d), 0xFFFFFFFF);
+        list.addState(new int[]{android.R.attr.state_focused}, focused);
+        GradientDrawable idle = new GradientDrawable();
+        idle.setCornerRadius(16 * d);
+        idle.setColor(0x1AFFFFFF);
+        idle.setStroke(Math.max(1, Math.round(d)), 0x40FFFFFF);
+        list.addState(new int[]{}, idle);
+        return list;
+    }
+
+    private final class Holder extends RecyclerView.ViewHolder {
+        final ImageView img;
+
+        Holder(FrameLayout cell, ImageView img) {
+            super(cell);
+            this.img = img;
+        }
+    }
+
+    private final class Adapter extends RecyclerView.Adapter<Holder> {
         private final float d;
 
         Adapter(float d) {
             this.d = d;
         }
 
-        @Override public int getCount() { return items.size(); }
-        @Override public Object getItem(int i) { return items.get(i); }
-        @Override public long getItemId(int i) { return i; }
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            FrameLayout cell = new FrameLayout(WallpaperGalleryActivity.this);
+            cell.setFocusable(true);
+            cell.setClickable(true);   // OK on the remote clicks the focused cell itself
+            cell.setBackground(cellBackground(d));
+            int inset = Math.round(5 * d);
+            ImageView img = new ImageView(WallpaperGalleryActivity.this);
+            img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            img.setClipToOutline(true);
+            img.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 12 * d);
+                }
+            });
+            FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-1, -1);
+            ilp.setMargins(inset, inset, inset, inset);
+            cell.addView(img, ilp);
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(-1, Math.round(122 * d));
+            int gap = Math.round(6 * d);
+            lp.setMargins(gap, gap, gap, gap);
+            cell.setLayoutParams(lp);
+            cell.setOnFocusChangeListener((v, focused) -> {
+                v.animate().scaleX(focused ? 1.05f : 1f).scaleY(focused ? 1.05f : 1f).setDuration(120).start();
+                // Above its neighbours while zoomed, or their edges would overlap the ring.
+                v.setTranslationZ(focused ? 8 * d : 0f);
+            });
+            cell.setOnClickListener(v -> {
+                int pos = grid.getChildAdapterPosition(v);
+                if (pos >= 0 && pos < items.size()) choose(items.get(pos));
+            });
+            return new Holder(cell, img);
+        }
 
         @Override
-        public View getView(int position, View convert, ViewGroup parent) {
-            FrameLayout cell = (FrameLayout) convert;
-            ImageView img;
-            if (cell == null) {
-                cell = new FrameLayout(WallpaperGalleryActivity.this);
-                cell.setFocusable(true);
-                cell.setClickable(true);   // OK on the remote clicks the focused cell itself
-                cell.setOnClickListener(v -> {
-                    Object pos = v.getTag();
-                    if (pos instanceof Integer && (Integer) pos < items.size()) choose(items.get((Integer) pos));
-                });
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(0xFF1E2226);
-                bg.setCornerRadius(10 * d);
-                cell.setBackground(bg);
-                img = new ImageView(WallpaperGalleryActivity.this);
-                img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                img.setPadding(Math.round(3 * d), Math.round(3 * d), Math.round(3 * d), Math.round(3 * d));
-                cell.addView(img, new FrameLayout.LayoutParams(-1, -1));
-                cell.setOnFocusChangeListener((v, focused) -> {
-                    GradientDrawable g = new GradientDrawable();
-                    g.setCornerRadius(10 * d);
-                    g.setColor(focused ? 0xFFFFFFFF : 0xFF1E2226);
-                    v.setBackground(g);
-                });
-                cell.setLayoutParams(new GridView.LayoutParams(-1, Math.round(118 * d)));
-            }
-            cell.setTag(position);
-            img = (ImageView) cell.getChildAt(0);
+        public void onBindViewHolder(@NonNull Holder h, int position) {
             Item item = items.get(position);
             final String key = item.key();
-            img.setTag(key);
+            h.img.setTag(key);
             Bitmap cached = thumbs.get(key);
             if (cached != null) {
-                img.setImageBitmap(cached);
+                h.img.setImageBitmap(cached);
             } else {
-                img.setImageDrawable(null);
-                final ImageView target = img;
+                h.img.setImageDrawable(null);
+                final ImageView target = h.img;
                 pool.execute(() -> {
                     Bitmap b = loadThumb(item);
                     if (b == null) return;
@@ -296,7 +351,6 @@ public final class WallpaperGalleryActivity extends Activity {
                     });
                 });
             }
-            return cell;
         }
     }
 

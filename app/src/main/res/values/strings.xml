@@ -155,11 +155,6 @@
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
     <!-- Interface style, weather and now playing (fork additions) -->
-    <string name="ui_style_label">Interface style</string>
-    <string name="ui_style_state">Interface style: %1$s</string>
-    <string name="ui_style_default">Default</string>
-    <string name="ui_style_liquid_glass">Liquid Glass</string>
-    <string name="ui_style_xperia">Sony Xperia</string>
     <string name="weather_state">Local weather: %1$s</string>
     <string name="wx_clear">Clear</string>
     <string name="wx_partly">Partly cloudy</string>

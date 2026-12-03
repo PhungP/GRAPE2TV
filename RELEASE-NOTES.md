@@ -1,17 +1,17 @@
-# GRAPE2TV 1.3.2
+# GRAPE2TV 1.3.3
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Quản lý ảnh của tôi:** mục mới "Xem và xóa ảnh của tôi" trong Cài đặt → Hình nền mở lưới ảnh đã gửi từ điện thoại. Chọn một ảnh để dùng làm hình nền ngay, hoặc xóa ảnh không ưng ý (có hỏi xác nhận). Xóa hết ảnh thì "Hình nền của tôi" tự tắt.
-- **Cửa sổ Cài đặt cao hơn:** tiêu đề "Cài đặt Launcher" luôn hiện ở trên cùng, chỉ các nhóm bên dưới cuộn; cuối danh sách có thêm khoảng đệm nên mục "Giới thiệu" không còn bị cắt.
-- **Không còn icon bị cắt ở đáy:** hàng icon nào mà mép dưới màn hình chỉ hiện một phần thì được ẩn đến khi cuộn tới và hiện đủ. Dock không bị ảnh hưởng.
-- **Gọn menu hình nền:** bỏ mục "Hình nền theo theme" và "Chọn ảnh từ bộ nhớ TV" (đã có "Hình nền của tôi" gửi từ điện thoại và thư viện ảnh miễn phí). Bỏ luôn quyền đọc ảnh trong bộ nhớ vì không còn dùng.
+- **Giao diện Liquid Glass thống nhất:** Cài đặt, mọi hộp thoại, thông báo và cửa sổ "Giới thiệu" đều theo phong cách kính. Bỏ giao diện Xperia và mục chọn kiểu giao diện; giao diện mặc định chính là Liquid Glass.
+- **Cửa sổ "Hình nền của tôi" mới:** kiểu kính, phím lên/xuống di chuyển được giữa các hàng ảnh, ảnh đang chọn có viền trắng dày và phóng to nhẹ nên dễ thấy.
+- **Cửa sổ Cài đặt:** nằm sát góc trên bên phải và cao hơn, mở rộng nhóm không bị che mục.
+- **Cuộn icon đẹp hơn:** các hàng icon cuộn lên phía sau đồng hồ và mờ dần ở đó thay vì bị cắt ngang dưới đồng hồ.
 
 ## Nâng cấp
 
-- Phiên bản `1.3.2`, `versionCode` 9.
+- Phiên bản `1.3.3`, `versionCode` 10.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -20,12 +20,12 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **Manage my photos:** a new "View and delete my photos" row in Settings → Wallpaper opens a grid of the photos sent from your phone. Pick one to show it as the wallpaper now, or delete one you do not like (with a confirmation). Deleting the last photo turns "My wallpapers" off.
-- **Taller Settings window:** the "Launcher settings" title now stays at the top and only the groups below it scroll; extra room at the end keeps "About" from being cut off.
-- **No more half icons at the bottom:** a row of icons that the screen's bottom edge would show only in part is hidden until you scroll to it and it fits. The dock is untouched.
-- **Tidier wallpaper menu:** removed "Wallpaper from theme" and "Pick a picture from this TV" (you still have "My wallpapers" from your phone and the free photo gallery). The permission to read pictures in storage is gone too, as it is no longer used.
+- **One Liquid Glass look:** Settings, every dialog and notice, and the About window all use the glass style. The Xperia look and the style picker are gone; the default look is Liquid Glass.
+- **New "My wallpapers" window:** glass style, Up/Down now moves between rows of photos, and the selected photo gets a thick white ring and a slight zoom so it is easy to see.
+- **Settings window:** sits in the top-right corner and is taller, so no row is hidden when a group is expanded.
+- **Nicer icon scrolling:** rows of icons scroll up behind the clock and fade out there instead of being cut off under it.
 
 ## Upgrade
 
-- Version `1.3.2`, `versionCode` 9.
+- Version `1.3.3`, `versionCode` 10.
 - Signed with the same keystore as earlier releases, so it installs over them.
