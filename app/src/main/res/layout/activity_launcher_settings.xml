@@ -76,6 +76,11 @@
         <TextView android:id="@+id/calendarChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/animationsChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/overlayChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/marginTopChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/marginSideChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/marginBottomChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/bottomMaskChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView style="@style/SettingsHint" android:text="@string/margins_hint" />
         <TextView android:id="@+id/advancedChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView style="@style/SettingsHint" android:text="@string/advanced_effects_warning" />
         </LinearLayout>

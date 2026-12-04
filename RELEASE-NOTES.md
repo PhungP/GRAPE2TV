@@ -1,14 +1,15 @@
-# GRAPE2TV 1.3.7
+# GRAPE2TV 1.3.8
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Sửa hộp thoại "Có phiên bản mới":** nội dung cập nhật dài nay nằm trong khung cuộn được (dùng phím Lên/Xuống), nên nút "Tải và cài đặt" và "Để sau" luôn hiện đầy đủ. Ghi chú được rút gọn và bỏ ký hiệu Markdown cho dễ đọc.
+- **Chỉnh khoảng cách tới mép màn hình:** Cài đặt → Giao diện có thêm 3 dòng: cách mép trên, cách mép trái/phải, cách mép dưới. Đồng hồ, lịch, thời tiết, các nút phía trên và thanh dock sẽ sát mép hơn, để dành chỗ trống ở giữa màn hình. Giá trị mặc định giữ nguyên như trước.
+- **Dải đen che mép đáy:** dòng mới "Dải đen che mép đáy" (0, 6, 12, 20, 30 dp) che sọc ngang ở đáy màn hình của một số TV. Lưới ứng dụng và dock tự nâng lên bằng đúng bề dày dải đen.
 
 ## Nâng cấp
 
-- Phiên bản `1.3.7`, `versionCode` 14.
+- Phiên bản `1.3.8`, `versionCode` 15.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -17,9 +18,10 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **Fixed the "New version available" dialog:** long update notes now sit in a scrollable box (use Up/Down), so the "Download and install" and "Later" buttons always show in full. The notes are shortened and the Markdown symbols removed for easier reading.
+- **Distance to the screen edges:** Settings → Appearance has 3 new rows: distance to the top edge, to the left/right edges and to the bottom edge. The clock, calendar, weather, the top buttons and the dock can sit closer to the edges and leave more room in the middle of the screen. Defaults are unchanged.
+- **Black strip along the bottom edge:** a new "Black strip at the bottom edge" row (0, 6, 12, 20, 30 dp) hides the horizontal glitch some TVs show along the bottom edge. The app grid and the dock rise by the strip's thickness.
 
 ## Upgrade
 
-- Version `1.3.7`, `versionCode` 14.
+- Version `1.3.8`, `versionCode` 15.
 - Signed with the same keystore as earlier releases, so it installs over them.

@@ -183,6 +183,10 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
+        bindMargin(R.id.marginTopChoice, ScreenMargins.TOP_KEY, ScreenMargins.TOP, ScreenMargins.TOP_DEFAULT);
+        bindMargin(R.id.marginSideChoice, ScreenMargins.SIDE_KEY, ScreenMargins.SIDE, ScreenMargins.SIDE_DEFAULT);
+        bindMargin(R.id.marginBottomChoice, ScreenMargins.BOTTOM_KEY, ScreenMargins.BOTTOM, ScreenMargins.BOTTOM_DEFAULT);
+        bindMargin(R.id.bottomMaskChoice, ScreenMargins.MASK_KEY, ScreenMargins.MASK, ScreenMargins.MASK_DEFAULT);
         calendarChoice = findViewById(R.id.calendarChoice);
         calendarChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(MonthCalendarView.KEY, !MonthCalendarView.enabled(this)).apply();
@@ -670,6 +674,21 @@ public final class LauncherSettingsActivity extends Activity {
      * A choice was saved. Home rebuilds when it next resumes because the change count moved, whether these
      * settings are left with Back or with the remote's Home button (which cancels the activity result).
      */
+    /** A row that steps through the listed distances (dp) each time it is pressed. */
+    private void bindMargin(int id, String key, int[] options, int def) {
+        findViewById(id).setOnClickListener(v -> {
+            int now = choices.getInt(key, def);
+            choices.edit().putInt(key, ScreenMargins.next(options, now)).apply();
+            changed();
+            refresh();
+        });
+    }
+
+    private void marginText(int id, int label, String key, int def) {
+        int value = choices.getInt(key, def);
+        ((TextView) findViewById(id)).setText(getString(label, value));
+    }
+
     private void changed() {
         setResult(RESULT_OK);
         choices.edit().putLong(Config.SETTINGS_REVISION_KEY,
@@ -696,6 +715,10 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < clockChoices.length; i++) {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
+        marginText(R.id.marginTopChoice, R.string.margin_top_state, ScreenMargins.TOP_KEY, ScreenMargins.TOP_DEFAULT);
+        marginText(R.id.marginSideChoice, R.string.margin_side_state, ScreenMargins.SIDE_KEY, ScreenMargins.SIDE_DEFAULT);
+        marginText(R.id.marginBottomChoice, R.string.margin_bottom_state, ScreenMargins.BOTTOM_KEY, ScreenMargins.BOTTOM_DEFAULT);
+        marginText(R.id.bottomMaskChoice, R.string.bottom_mask_state, ScreenMargins.MASK_KEY, ScreenMargins.MASK_DEFAULT);
         overlayChoice.setText(getString(R.string.overlay_state,
                 getString(UiStyle.overlayEffects(this) ? R.string.on : R.string.off)));
         animationsChoice.setText(getString(R.string.animations_state,

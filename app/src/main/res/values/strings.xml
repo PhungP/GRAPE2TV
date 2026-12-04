@@ -264,4 +264,9 @@
     <string name="rotate_manage">Manage my photos (%1$d)…</string>
     <string name="overlay_state">Effect overlay: %1$s</string>
     <string name="photo_info">%1$s  ·  %2$d × %3$d px (%4$s MP)  ·  %5$s  ·  %6$s</string>
+    <string name="margin_top_state">Distance to top edge: %1$d dp</string>
+    <string name="margin_side_state">Distance to left/right edges: %1$d dp</string>
+    <string name="margin_bottom_state">Distance to bottom edge: %1$d dp</string>
+    <string name="bottom_mask_state">Black strip at the bottom edge: %1$d dp</string>
+    <string name="margins_hint">Press a row to step through the values. Smaller distances leave more room in the middle of the screen; the black strip hides a glitch along the bottom edge of some TVs.</string>
 </resources>

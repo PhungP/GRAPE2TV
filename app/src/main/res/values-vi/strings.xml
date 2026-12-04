@@ -230,4 +230,9 @@
     <string name="rotate_manage">Quản lý ảnh của tôi (%1$d)…</string>
     <string name="overlay_state">Lớp phủ hiệu ứng: %1$s</string>
     <string name="photo_info">%1$s  ·  %2$d × %3$d px (%4$s MP)  ·  %5$s  ·  %6$s</string>
+    <string name="margin_top_state">Cách mép trên: %1$d dp</string>
+    <string name="margin_side_state">Cách mép trái/phải: %1$d dp</string>
+    <string name="margin_bottom_state">Cách mép dưới: %1$d dp</string>
+    <string name="bottom_mask_state">Dải đen che mép đáy: %1$d dp</string>
+    <string name="margins_hint">Bấm vào từng dòng để đổi giá trị. Cách mép càng nhỏ thì không gian giữa màn hình càng rộng; dải đen dùng để che sọc ngang ở đáy màn hình của một số TV.</string>
 </resources>

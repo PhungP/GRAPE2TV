@@ -515,6 +515,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         root = findViewById(R.id.root);
         root.setBackgroundColor(cfg.backgroundColor);
+        // Distances from the edges, set in Settings, and the black strip that hides a glitch along the bottom edge.
+        View column = findViewById(R.id.homeColumn);
+        int sidePx = Math.round(ScreenMargins.side(this) * density);
+        int maskPx = Math.round(ScreenMargins.mask(this) * density);
+        column.setPadding(sidePx, Math.round(ScreenMargins.top(this) * density), sidePx,
+                Math.round(ScreenMargins.bottom(this) * density) + maskPx);
+        if (maskPx > 0) {
+            View mask = new View(this);
+            mask.setBackgroundColor(0xFF000000);
+            mask.setFocusable(false);
+            mask.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            root.addView(mask, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maskPx, Gravity.BOTTOM));
+        }
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
         // the theme's background, so launch looks the same.
@@ -726,9 +739,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     lp.topMargin = -(header.getBottom());
                     // LinearLayout ignores a negative margin when it shares out the height of a weighted child, so
                     // the wrapper would end up too short: give it the whole column's height (it starts at the top).
-                    View column = findViewById(R.id.homeColumn);
                     ((android.widget.LinearLayout.LayoutParams) lp).weight = 0f;
-                    lp.height = column.getHeight();
+                    lp.height = column.getHeight() - column.getPaddingBottom();
                     wrap.setLayoutParams(lp);
                     // Tiles made before the overlap was known were sized for a taller grid than the one laid out
                     // now (rows cut, icons hidden under the glass): build them again with the right height.
