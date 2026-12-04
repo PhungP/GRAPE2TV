@@ -29,7 +29,8 @@ final class ScreenMargins {
 
     static int top(Context ctx) { return get(ctx, TOP_KEY, TOP_DEFAULT); }
     static int side(Context ctx) { return get(ctx, SIDE_KEY, SIDE_DEFAULT); }
-    static int bottom(Context ctx) { return get(ctx, BOTTOM_KEY, BOTTOM_DEFAULT); }
+    /** No longer a setting: the dock always sits at the bottom edge (a value an older version saved is ignored). */
+    static int bottom(Context ctx) { return BOTTOM_DEFAULT; }
 
     /** The option after {@code current} in {@code options}, wrapping round (an unknown value starts at the first). */
     static int next(int[] options, int current) {

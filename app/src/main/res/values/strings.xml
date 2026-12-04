@@ -276,4 +276,5 @@
     <string name="style_bottom_dock_desc">One row of apps pinned to the bottom edge. It scrolls sideways only, so it never moves, and it dims when idle.</string>
     <string name="dock_dim_state">Dim the dock when idle: %1$s</string>
     <string name="dock_dim_seconds">after %1$d s</string>
+    <string name="uninstall_warning">⚠ Danger when uninstalling: if GRAPE2TV is your only launcher, removing it can leave the TV on a black screen with no way back. Before uninstalling, make sure another launcher is installed, or that the TV\'s own default launcher is turned on.</string>
 </resources>

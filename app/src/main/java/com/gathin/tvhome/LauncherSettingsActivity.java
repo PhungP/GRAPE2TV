@@ -177,7 +177,6 @@ public final class LauncherSettingsActivity extends Activity {
         });
         bindMargin(R.id.marginTopChoice, ScreenMargins.TOP_KEY, ScreenMargins.TOP, ScreenMargins.TOP_DEFAULT);
         bindMargin(R.id.marginSideChoice, ScreenMargins.SIDE_KEY, ScreenMargins.SIDE, ScreenMargins.SIDE_DEFAULT);
-        bindMargin(R.id.marginBottomChoice, ScreenMargins.BOTTOM_KEY, ScreenMargins.BOTTOM, ScreenMargins.BOTTOM_DEFAULT);
         calendarChoice = findViewById(R.id.calendarChoice);
         calendarChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(MonthCalendarView.KEY, !MonthCalendarView.enabled(this)).apply();
@@ -745,7 +744,6 @@ public final class LauncherSettingsActivity extends Activity {
         }
         marginText(R.id.marginTopChoice, R.string.margin_top_state, ScreenMargins.TOP_KEY, ScreenMargins.TOP_DEFAULT);
         marginText(R.id.marginSideChoice, R.string.margin_side_state, ScreenMargins.SIDE_KEY, ScreenMargins.SIDE_DEFAULT);
-        marginText(R.id.marginBottomChoice, R.string.margin_bottom_state, ScreenMargins.BOTTOM_KEY, ScreenMargins.BOTTOM_DEFAULT);
         ((TextView) findViewById(R.id.styleChoice)).setText(getString(R.string.style_state,
                 getString(InterfaceStyle.bottomDock(this) ? R.string.style_bottom_dock : R.string.style_current)));
         TextView dimRow = findViewById(R.id.dockDimChoice);

@@ -242,4 +242,5 @@
     <string name="style_bottom_dock_desc">Một hàng ứng dụng ghim ở cạnh dưới màn hình. Chỉ cuộn ngang nên không bao giờ di chuyển, và tự mờ khi không dùng.</string>
     <string name="dock_dim_state">Tự mờ dock khi không dùng: %1$s</string>
     <string name="dock_dim_seconds">sau %1$d giây</string>
+    <string name="uninstall_warning">⚠ Nguy hiểm khi gỡ cài đặt: nếu GRAPE2TV là launcher duy nhất, gỡ bỏ có thể khiến TV bị màn hình đen và không quay lại được. Trước khi gỡ, hãy chắc chắn đã cài một launcher khác thay thế, hoặc đã bật launcher mặc định của TV.</string>
 </resources>

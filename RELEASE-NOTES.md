@@ -1,17 +1,15 @@
-# GRAPE2TV 1.4.0
+# GRAPE2TV 1.4.1
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Dock kiểu hiện tại hạ xuống sát đáy**, đúng vị trí của dock cố định.
-- **Bỏ dòng "Số hàng dưới dock"** khỏi Cài đặt: dock luôn nằm ở đáy.
-- **Mặc định mới:** cách mép trên 8 dp, cách mép trái/phải 16 dp (máy đã tự chọn thì giữ nguyên).
-- **Bỏ dòng "Theo theme (xóa lựa chọn trên TV)"** khỏi Cài đặt.
+- **Bỏ dòng "Cách mép dưới"** khỏi Cài đặt: dock luôn sát đáy màn hình.
+- **Cảnh báo khi gỡ cài đặt:** mục "Giới thiệu & cập nhật" nhắc rằng nếu GRAPE2TV là launcher duy nhất, gỡ bỏ có thể gây màn hình đen. Hãy cài launcher khác thay thế hoặc bật launcher mặc định của TV trước khi gỡ.
 
 ## Nâng cấp
 
-- Phiên bản `1.4.0`, `versionCode` 17.
+- Phiên bản `1.4.1`, `versionCode` 18.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -20,12 +18,10 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **The current-style dock now sits at the bottom**, at the same position as the fixed dock.
-- **Removed the "Rows below dock" setting:** the dock always sits at the bottom.
-- **New defaults:** 8 dp from the top edge, 16 dp from the left/right edges (existing choices are kept).
-- **Removed the "Follow theme (clear TV choices)" row** from Settings.
+- **Removed the "Distance to bottom edge" row** from Settings: the dock always sits at the bottom edge.
+- **Uninstall warning:** "About & updates" now warns that if GRAPE2TV is your only launcher, uninstalling it can leave a black screen. Install another launcher or turn on the TV's own default launcher first.
 
 ## Upgrade
 
-- Version `1.4.0`, `versionCode` 17.
+- Version `1.4.1`, `versionCode` 18.
 - Signed with the same keystore as earlier releases, so it installs over them.
