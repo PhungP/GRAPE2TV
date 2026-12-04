@@ -13,7 +13,7 @@ public class ScreenMarginsTest {
 
     @Test
     public void unknownValueStartsOver() {
-        assertEquals(ScreenMargins.MASK[0], ScreenMargins.next(ScreenMargins.MASK, 7));
+        assertEquals(ScreenMargins.BOTTOM[0], ScreenMargins.next(ScreenMargins.BOTTOM, 7));
     }
 
     @Test

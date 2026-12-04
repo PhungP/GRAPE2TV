@@ -1,15 +1,16 @@
-# GRAPE2TV 1.3.8
+# GRAPE2TV 1.3.9
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Chỉnh khoảng cách tới mép màn hình:** Cài đặt → Giao diện có thêm 3 dòng: cách mép trên, cách mép trái/phải, cách mép dưới. Đồng hồ, lịch, thời tiết, các nút phía trên và thanh dock sẽ sát mép hơn, để dành chỗ trống ở giữa màn hình. Giá trị mặc định giữ nguyên như trước.
-- **Dải đen che mép đáy:** dòng mới "Dải đen che mép đáy" (0, 6, 12, 20, 30 dp) che sọc ngang ở đáy màn hình của một số TV. Lưới ứng dụng và dock tự nâng lên bằng đúng bề dày dải đen.
+- **Giao diện mới "Fixed Bottom Dock":** Cài đặt → Giao diện → Kiểu giao diện, có ảnh xem trước. Dock cố định sát đáy màn hình, không di chuyển khi cuộn; chọn "Giao diện hiện tại" để quay lại như cũ.
+- **Tự mờ khi rảnh:** dock mờ dần sau khoảng 60 giây không thao tác (mờ sâu hơn sau 180 giây), sáng lại nhẹ nhàng khi bấm phím, chuột hoặc chạm, không mất vị trí chọn. Thời gian chỉnh được hoặc tắt. Giúp giảm hình tĩnh sáng lâu trên màn hình OLED, nhưng không đảm bảo loại bỏ burn-in.
+- **Bỏ** cài đặt "Dải đen che mép đáy".
 
 ## Nâng cấp
 
-- Phiên bản `1.3.8`, `versionCode` 15.
+- Phiên bản `1.3.9`, `versionCode` 16.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -18,10 +19,11 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **Distance to the screen edges:** Settings → Appearance has 3 new rows: distance to the top edge, to the left/right edges and to the bottom edge. The clock, calendar, weather, the top buttons and the dock can sit closer to the edges and leave more room in the middle of the screen. Defaults are unchanged.
-- **Black strip along the bottom edge:** a new "Black strip at the bottom edge" row (0, 6, 12, 20, 30 dp) hides the horizontal glitch some TVs show along the bottom edge. The app grid and the dock rise by the strip's thickness.
+- **New "Fixed Bottom Dock" interface:** Settings → Appearance → Interface style, with previews. The dock is pinned to the bottom edge and never moves on scroll; pick "Current interface" to go back.
+- **Adaptive visibility:** the dock dims after about 60 s idle (deeper after 180 s) and gently restores on any key, mouse or touch, keeping focus. Times are configurable or can be turned off. It reduces long-lived bright static elements on OLED screens but does not guarantee burn-in prevention.
+- **Removed** the "Black strip at the bottom edge" setting.
 
 ## Upgrade
 
-- Version `1.3.8`, `versionCode` 15.
+- Version `1.3.9`, `versionCode` 16.
 - Signed with the same keystore as earlier releases, so it installs over them.

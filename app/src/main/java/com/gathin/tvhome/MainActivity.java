@@ -54,6 +54,7 @@ import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.SoundEffectConstants;
@@ -330,6 +331,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * reach Home after onPause, when that key opened another app, and must not start the clock over the app.
      */
     private boolean resumed;
+    /** Bottom Dock layout: seconds of no input before the dock dims (0 = never), and how bright it is now. */
+    private long dockDimMs;
+    private float dockBrightness = 1f;
+    private long lastDockInput;
+    private final Runnable dimDockSome = () -> setDockBrightness(0.55f);
+    private final Runnable dimDockMore = () -> setDockBrightness(0.22f);
     /** Rebuild the tiles on the way back to Home only when apps changed meanwhile (TileRefresh). */
     private final TileRefresh tileRefresh = new TileRefresh();
     /** PackageManager's change counter at the last rebuild, to catch a package broadcast that never arrived. */
@@ -515,19 +522,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         root = findViewById(R.id.root);
         root.setBackgroundColor(cfg.backgroundColor);
-        // Distances from the edges, set in Settings, and the black strip that hides a glitch along the bottom edge.
+        // Distances from the edges, set in Settings.
         View column = findViewById(R.id.homeColumn);
         int sidePx = Math.round(ScreenMargins.side(this) * density);
-        int maskPx = Math.round(ScreenMargins.mask(this) * density);
         column.setPadding(sidePx, Math.round(ScreenMargins.top(this) * density), sidePx,
-                Math.round(ScreenMargins.bottom(this) * density) + maskPx);
-        if (maskPx > 0) {
-            View mask = new View(this);
-            mask.setBackgroundColor(0xFF000000);
-            mask.setFocusable(false);
-            mask.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            root.addView(mask, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maskPx, Gravity.BOTTOM));
-        }
+                Math.round(ScreenMargins.bottom(this) * density));
+        dockDimMs = InterfaceStyle.bottomDock(this) ? InterfaceStyle.dimSeconds(this) * 1000L : 0L;
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
         // the theme's background, so launch looks the same.
@@ -1384,7 +1384,44 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         restartIdleClock();
     }
 
+    /** Dims the Bottom Dock after a quiet spell and brings it back on any key, touch or mouse move. */
+    private void dockInput() {
+        if (dockDimMs <= 0) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        // A mouse sends many moves a second: when the dock is already bright, restart the timers once a second.
+        if (dockBrightness >= 1f && now - lastDockInput < 1000) return;
+        lastDockInput = now;
+        root.removeCallbacks(dimDockSome);
+        root.removeCallbacks(dimDockMore);
+        if (dockBrightness < 1f) setDockBrightness(1f);
+        if (resumed) {
+            root.postDelayed(dimDockSome, dockDimMs);
+            root.postDelayed(dimDockMore, dockDimMs * 3);
+        }
+    }
+
+    private void setDockBrightness(float level) {
+        dockBrightness = level;
+        long ms = level >= 1f ? 250 : 1200;
+        grid.animate().alpha(level).setDuration(ms).start();
+        // The focus highlight is the brightest thing on the dock: it follows, or it would stay lit alone.
+        if (glassShown) glass.animate().alpha(level).setDuration(ms).start();
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent ev) {
+        dockInput();
+        return super.dispatchGenericMotionEvent(ev);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        dockInput();
+        return super.dispatchTouchEvent(ev);
+    }
+
     private void restartIdleClock() {
+        dockInput();
         root.removeCallbacks(showIdleClock);
         if (resumed && idleClockMs > 0) root.postDelayed(showIdleClock, idleClockMs);
     }
@@ -1398,6 +1435,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         root.removeCallbacks(showIdleClock);
+        root.removeCallbacks(dimDockSome);
+        root.removeCallbacks(dimDockMore);
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         stopAmbientAnimation();
@@ -1953,8 +1992,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springY.cancel();
             glass.setTranslationX(x);
             glass.setTranslationY(y);
-            if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
-            else glass.setAlpha(1f);
+            if (animations && !reducedMotion) glass.animate().alpha(dockBrightness).setDuration(180).start();
+            else glass.setAlpha(dockBrightness);
             glassShown = true;
         } else if (!animations) {
             springX.cancel();

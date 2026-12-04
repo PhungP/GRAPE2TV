@@ -71,6 +71,13 @@ final class UiStyle {
             // Rows fade out under the clock, and a row the bottom edge would show only in part is hidden.
             out.put("fade_rows", true);
             out.put("focus_overshoot", false);
+            if (InterfaceStyle.bottomDock(ctx)) {
+                // One row pinned to the bottom edge that scrolls sideways: no vertical scroll can move it.
+                out.put("dock_row", true);
+                out.put("single_row", true);
+                out.put("dock_band_all", true);
+                out.put("rows_below_dock", 0);
+            }
             return out;
         } catch (JSONException e) {
             return theme;

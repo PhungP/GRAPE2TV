@@ -14,7 +14,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -177,6 +179,13 @@ public final class LauncherSettingsActivity extends Activity {
         }
         onlineWallpaperChoice = findViewById(R.id.onlineWallpaperChoice);
         onlineWallpaperChoice.setOnClickListener(v -> showOnlineWallpaperPicker());
+        findViewById(R.id.styleChoice).setOnClickListener(v -> showStylePicker());
+        findViewById(R.id.dockDimChoice).setOnClickListener(v -> {
+            choices.edit().putInt(InterfaceStyle.DIM_KEY,
+                    ScreenMargins.next(InterfaceStyle.DIM_SECONDS, InterfaceStyle.dimSeconds(this))).apply();
+            changed();
+            refresh();
+        });
         overlayChoice = findViewById(R.id.overlayChoice);
         overlayChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(UiStyle.OVERLAY_KEY, !UiStyle.overlayEffects(this)).apply();
@@ -186,7 +195,6 @@ public final class LauncherSettingsActivity extends Activity {
         bindMargin(R.id.marginTopChoice, ScreenMargins.TOP_KEY, ScreenMargins.TOP, ScreenMargins.TOP_DEFAULT);
         bindMargin(R.id.marginSideChoice, ScreenMargins.SIDE_KEY, ScreenMargins.SIDE, ScreenMargins.SIDE_DEFAULT);
         bindMargin(R.id.marginBottomChoice, ScreenMargins.BOTTOM_KEY, ScreenMargins.BOTTOM, ScreenMargins.BOTTOM_DEFAULT);
-        bindMargin(R.id.bottomMaskChoice, ScreenMargins.MASK_KEY, ScreenMargins.MASK, ScreenMargins.MASK_DEFAULT);
         calendarChoice = findViewById(R.id.calendarChoice);
         calendarChoice.setOnClickListener(v -> {
             choices.edit().putBoolean(MonthCalendarView.KEY, !MonthCalendarView.enabled(this)).apply();
@@ -674,6 +682,64 @@ public final class LauncherSettingsActivity extends Activity {
      * A choice was saved. Home rebuilds when it next resumes because the change count moved, whether these
      * settings are left with Back or with the remote's Home button (which cancels the activity result).
      */
+    /** Two layouts, each with a little picture: Current and Fixed Bottom Dock. Press one to switch to it. */
+    private void showStylePicker() {
+        final float d = getResources().getDisplayMetrics().density;
+        final String now = InterfaceStyle.chosen(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(Math.round(20 * d), Math.round(6 * d), Math.round(20 * d), Math.round(6 * d));
+        final AlertDialog[] dialog = new AlertDialog[1];
+        String[] ids = {InterfaceStyle.CURRENT, InterfaceStyle.BOTTOM_DOCK};
+        int[] names = {R.string.style_current, R.string.style_bottom_dock};
+        int[] details = {R.string.style_current_desc, R.string.style_bottom_dock_desc};
+        for (int i = 0; i < ids.length; i++) {
+            final String id = ids[i];
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setFocusable(true);
+            row.setClickable(true);
+            row.setBackground(UiStyle.pill(null, d));
+            row.setActivated(id.equals(now));
+            row.setPadding(Math.round(12 * d), Math.round(10 * d), Math.round(12 * d), Math.round(10 * d));
+            StylePreview preview = new StylePreview(this, InterfaceStyle.BOTTOM_DOCK.equals(id));
+            row.addView(preview, new LinearLayout.LayoutParams(Math.round(128 * d), Math.round(72 * d)));
+            LinearLayout text = new LinearLayout(this);
+            text.setOrientation(LinearLayout.VERTICAL);
+            text.setPadding(Math.round(16 * d), 0, 0, 0);
+            TextView title = new TextView(this);
+            title.setText((id.equals(now) ? "✓  " : "") + getString(names[i]));
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(18);
+            TextView sub = new TextView(this);
+            sub.setText(details[i]);
+            sub.setTextColor(0xCCFFFFFF);
+            sub.setTextSize(13);
+            text.addView(title);
+            text.addView(sub);
+            row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Math.round(8 * d);
+            row.setOnClickListener(v -> {
+                if (!id.equals(InterfaceStyle.chosen(this))) {
+                    choices.edit().putString(InterfaceStyle.KEY, id).apply();
+                    changed();
+                    refresh();
+                }
+                dialog[0].dismiss();
+            });
+            list.addView(row, lp);
+        }
+        dialog[0] = Glass.builder(this)
+                .setTitle(R.string.style_title)
+                .setView(list)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog[0].show();
+    }
+
     /** A row that steps through the listed distances (dp) each time it is pressed. */
     private void bindMargin(int id, String key, int[] options, int def) {
         findViewById(id).setOnClickListener(v -> {
@@ -718,7 +784,12 @@ public final class LauncherSettingsActivity extends Activity {
         marginText(R.id.marginTopChoice, R.string.margin_top_state, ScreenMargins.TOP_KEY, ScreenMargins.TOP_DEFAULT);
         marginText(R.id.marginSideChoice, R.string.margin_side_state, ScreenMargins.SIDE_KEY, ScreenMargins.SIDE_DEFAULT);
         marginText(R.id.marginBottomChoice, R.string.margin_bottom_state, ScreenMargins.BOTTOM_KEY, ScreenMargins.BOTTOM_DEFAULT);
-        marginText(R.id.bottomMaskChoice, R.string.bottom_mask_state, ScreenMargins.MASK_KEY, ScreenMargins.MASK_DEFAULT);
+        ((TextView) findViewById(R.id.styleChoice)).setText(getString(R.string.style_state,
+                getString(InterfaceStyle.bottomDock(this) ? R.string.style_bottom_dock : R.string.style_current)));
+        TextView dimRow = findViewById(R.id.dockDimChoice);
+        int dim = InterfaceStyle.dimSeconds(this);
+        dimRow.setText(getString(R.string.dock_dim_state, dim == 0 ? getString(R.string.off) : getString(R.string.dock_dim_seconds, dim)));
+        dimRow.setVisibility(InterfaceStyle.bottomDock(this) ? View.VISIBLE : View.GONE);
         overlayChoice.setText(getString(R.string.overlay_state,
                 getString(UiStyle.overlayEffects(this) ? R.string.on : R.string.off)));
         animationsChoice.setText(getString(R.string.animations_state,

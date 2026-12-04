@@ -267,6 +267,13 @@
     <string name="margin_top_state">Distance to top edge: %1$d dp</string>
     <string name="margin_side_state">Distance to left/right edges: %1$d dp</string>
     <string name="margin_bottom_state">Distance to bottom edge: %1$d dp</string>
-    <string name="bottom_mask_state">Black strip at the bottom edge: %1$d dp</string>
-    <string name="margins_hint">Press a row to step through the values. Smaller distances leave more room in the middle of the screen; the black strip hides a glitch along the bottom edge of some TVs.</string>
+    <string name="margins_hint">Press a row to step through the values. Smaller distances leave more room in the middle of the screen.</string>
+    <string name="style_state">Interface style: %1$s</string>
+    <string name="style_title">Interface style</string>
+    <string name="style_current">Current Interface</string>
+    <string name="style_bottom_dock">Fixed Bottom Dock</string>
+    <string name="style_current_desc">The usual layout: the dock row above, the other apps in rows below it.</string>
+    <string name="style_bottom_dock_desc">One row of apps pinned to the bottom edge. It scrolls sideways only, so it never moves, and it dims when idle.</string>
+    <string name="dock_dim_state">Dim the dock when idle: %1$s</string>
+    <string name="dock_dim_seconds">after %1$d s</string>
 </resources>
