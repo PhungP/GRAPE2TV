@@ -1,16 +1,17 @@
-# GRAPE2TV 1.3.9
+# GRAPE2TV 1.4.0
 
 Tiếng Việt · [English](#english)
 
 ## Có gì mới
 
-- **Giao diện mới "Fixed Bottom Dock":** Cài đặt → Giao diện → Kiểu giao diện, có ảnh xem trước. Dock cố định sát đáy màn hình, không di chuyển khi cuộn; chọn "Giao diện hiện tại" để quay lại như cũ.
-- **Tự mờ khi rảnh:** dock mờ dần sau khoảng 60 giây không thao tác (mờ sâu hơn sau 180 giây), sáng lại nhẹ nhàng khi bấm phím, chuột hoặc chạm, không mất vị trí chọn. Thời gian chỉnh được hoặc tắt. Giúp giảm hình tĩnh sáng lâu trên màn hình OLED, nhưng không đảm bảo loại bỏ burn-in.
-- **Bỏ** cài đặt "Dải đen che mép đáy".
+- **Dock kiểu hiện tại hạ xuống sát đáy**, đúng vị trí của dock cố định.
+- **Bỏ dòng "Số hàng dưới dock"** khỏi Cài đặt: dock luôn nằm ở đáy.
+- **Mặc định mới:** cách mép trên 8 dp, cách mép trái/phải 16 dp (máy đã tự chọn thì giữ nguyên).
+- **Bỏ dòng "Theo theme (xóa lựa chọn trên TV)"** khỏi Cài đặt.
 
 ## Nâng cấp
 
-- Phiên bản `1.3.9`, `versionCode` 16.
+- Phiên bản `1.4.0`, `versionCode` 17.
 - Ký bằng cùng keystore với bản cũ để cài đè được.
 
 ---
@@ -19,11 +20,12 @@ Tiếng Việt · [English](#english)
 
 ## What's new
 
-- **New "Fixed Bottom Dock" interface:** Settings → Appearance → Interface style, with previews. The dock is pinned to the bottom edge and never moves on scroll; pick "Current interface" to go back.
-- **Adaptive visibility:** the dock dims after about 60 s idle (deeper after 180 s) and gently restores on any key, mouse or touch, keeping focus. Times are configurable or can be turned off. It reduces long-lived bright static elements on OLED screens but does not guarantee burn-in prevention.
-- **Removed** the "Black strip at the bottom edge" setting.
+- **The current-style dock now sits at the bottom**, at the same position as the fixed dock.
+- **Removed the "Rows below dock" setting:** the dock always sits at the bottom.
+- **New defaults:** 8 dp from the top edge, 16 dp from the left/right edges (existing choices are kept).
+- **Removed the "Follow theme (clear TV choices)" row** from Settings.
 
 ## Upgrade
 
-- Version `1.3.9`, `versionCode` 16.
+- Version `1.4.0`, `versionCode` 17.
 - Signed with the same keystore as earlier releases, so it installs over them.

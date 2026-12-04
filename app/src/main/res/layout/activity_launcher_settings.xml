@@ -59,13 +59,6 @@
             <TextView android:id="@+id/columns6" style="@style/SettingsColumnChoice" android:text="6" />
             <TextView android:id="@+id/columns7" style="@style/SettingsColumnChoice" android:text="7" />
         </LinearLayout>
-        <TextView style="@style/SettingsLabel" android:text="@string/rows_below_dock_label" />
-        <LinearLayout style="@style/SettingsSegments">
-            <TextView android:id="@+id/rows0" style="@style/SettingsColumnChoice" android:text="0" />
-            <TextView android:id="@+id/rows1" style="@style/SettingsColumnChoice" android:text="1" />
-            <TextView android:id="@+id/rows2" style="@style/SettingsColumnChoice" android:text="2" />
-            <TextView android:id="@+id/rows3" style="@style/SettingsColumnChoice" android:text="3" />
-        </LinearLayout>
         <TextView style="@style/SettingsLabel" android:text="@string/dock_opacity_label" />
         <LinearLayout style="@style/SettingsSegments">
             <TextView android:id="@+id/dock100" style="@style/SettingsColumnChoice" android:text="100%" />
@@ -127,8 +120,6 @@
         <TextView android:id="@+id/hdrApp" style="@style/SettingsGroup" android:text="@string/group_app" />
         <LinearLayout android:id="@+id/grpApp" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="2dp">
         <TextView android:id="@+id/updateChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
-        <TextView android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" android:text="@string/follow_theme" />
-        <TextView style="@style/SettingsHint" android:text="@string/follow_theme_hint" />
         <TextView android:id="@+id/aboutChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         </LinearLayout>
 

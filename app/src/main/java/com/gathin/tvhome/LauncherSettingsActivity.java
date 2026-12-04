@@ -39,7 +39,6 @@ public final class LauncherSettingsActivity extends Activity {
     static final String EXTRA_REORDER = "com.gathin.tvhome.extra.REORDER_FROM_SETTINGS";
     private SharedPreferences choices;
     private final TextView[] columnChoices = new TextView[4];
-    private final TextView[] rowChoices = new TextView[4];
     private static final int[] DOCK_OPACITIES = {100, 70, 50, 30};
     private final TextView[] dockChoices = new TextView[DOCK_OPACITIES.length];
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
@@ -47,7 +46,6 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView animationsChoice;
     private TextView overlayChoice;
     private TextView advancedChoice;
-    private TextView followThemeChoice;
     private TextView openOnStartChoice;
     private TextView weatherChoice;
     private TextView weatherPlaceChoice;
@@ -61,7 +59,6 @@ public final class LauncherSettingsActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean busyUpdating;
     private int columns;
-    private int rowsBelowDock;
     private int dockOpacity;
     private String clockFormat;
     private boolean animations;
@@ -86,7 +83,6 @@ public final class LauncherSettingsActivity extends Activity {
             finish();
         });
         columns = config.columns;
-        rowsBelowDock = config.rowsBelowDock;
         dockOpacity = config.dockOpacity;
         clockFormat = config.clockFormat;
         animations = config.animations;
@@ -100,18 +96,6 @@ public final class LauncherSettingsActivity extends Activity {
                 if (columns == value) return;
                 columns = value;
                 choices.edit().putInt("columns", value).apply();
-                changed();
-                refresh();
-            });
-        }
-        int[] rowIds = {R.id.rows0, R.id.rows1, R.id.rows2, R.id.rows3};
-        for (int i = 0; i < rowIds.length; i++) {
-            final int value = i;
-            rowChoices[i] = findViewById(rowIds[i]);
-            rowChoices[i].setOnClickListener(v -> {
-                if (rowsBelowDock == value) return;
-                rowsBelowDock = value;
-                choices.edit().putInt(Config.ROWS_BELOW_DOCK_KEY, value).apply();
                 changed();
                 refresh();
             });
@@ -146,7 +130,6 @@ public final class LauncherSettingsActivity extends Activity {
             findViewById(android.R.id.content).setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         if (getResources().getBoolean(R.bool.rtl_app_grid)) {
             reverseRow(columnChoices);
-            reverseRow(rowChoices);
             reverseRow(dockChoices);
             reverseRow(clockChoices);
         }
@@ -311,24 +294,6 @@ public final class LauncherSettingsActivity extends Activity {
                 return;
             }
             choices.edit().putBoolean(NowPlaying.KEY, !NowPlaying.enabled(this)).apply();
-            changed();
-            refresh();
-        });
-        followThemeChoice = findViewById(R.id.followThemeChoice);
-        followThemeChoice.setOnClickListener(v -> {
-            if (!hasOnTvChoices()) return;
-            choices.edit().remove(Weather.KEY).remove(Weather.PLACE_NAME_KEY).remove(Weather.PLACE_LAT_KEY)
-                    .remove(Weather.PLACE_LON_KEY).remove(NowPlaying.KEY)
-                    .remove(OnlineWallpaper.KEY).remove(OnlineWallpaper.QUALITY_KEY).remove(MonthCalendarView.KEY).remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
-                    .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
-            Config current = Config.load(this);
-            columns = current.columns;
-            rowsBelowDock = current.rowsBelowDock;
-            dockOpacity = current.dockOpacity;
-            clockFormat = current.clockFormat;
-            animations = current.animations;
-            advancedEffects = current.animations && current.advancedEffects;
             changed();
             refresh();
         });
@@ -772,9 +737,6 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < columnChoices.length; i++) {
             columnChoices[i].setSelected(columns == i + 4);
         }
-        for (int i = 0; i < rowChoices.length; i++) {
-            rowChoices[i].setSelected(rowsBelowDock == i);
-        }
         for (int i = 0; i < dockChoices.length; i++) {
             dockChoices[i].setSelected(dockOpacity == DOCK_OPACITIES[i]);
         }
@@ -831,16 +793,6 @@ public final class LauncherSettingsActivity extends Activity {
                 getString(MonthCalendarView.enabled(this) ? R.string.on : R.string.off)));
         screensaverChoice.setText(R.string.screensaver_state);
         if (!busyUpdating) updateChoice.setText(getString(R.string.update_check, Updater.currentVersion(this)));
-        followThemeChoice.setSelected(!hasOnTvChoices());
-    }
-
-    private boolean hasOnTvChoices() {
-        return choices.contains(OnlineWallpaper.KEY) || choices.contains(WallpaperLibrary.ROTATE_KEY) || choices.contains(WallpaperLibrary.INTERVAL_KEY) || choices.contains(WallpaperLibrary.ORDER_KEY) || choices.contains(OnlineWallpaper.QUALITY_KEY) || choices.contains(MonthCalendarView.KEY)
-                || choices.contains(Weather.KEY) || choices.contains(Weather.PLACE_LAT_KEY) || choices.contains(NowPlaying.KEY)
-                || choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
-                || choices.contains("animations") || choices.contains("advanced_effects")
-                || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
-                || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
     }
 
     private void open(Intent intent) {

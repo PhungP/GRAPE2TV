@@ -18,7 +18,7 @@ public class ScreenMarginsTest {
 
     @Test
     public void defaultsAreListed() {
-        assertEquals(ScreenMargins.TOP_DEFAULT, ScreenMargins.next(ScreenMargins.TOP, 16));
-        assertEquals(ScreenMargins.SIDE_DEFAULT, ScreenMargins.next(ScreenMargins.SIDE, 32));
+        assertEquals(ScreenMargins.TOP_DEFAULT, ScreenMargins.next(ScreenMargins.TOP, 0));
+        assertEquals(ScreenMargins.SIDE_DEFAULT, ScreenMargins.next(ScreenMargins.SIDE, 100));
     }
 }

@@ -19,8 +19,8 @@ final class ScreenMargins {
     static final int[] SIDE = {16, 32, 56, 80, 100};
     static final int[] BOTTOM = {0, 12, 24, 40};
 
-    static final int TOP_DEFAULT = 26;
-    static final int SIDE_DEFAULT = 56;
+    static final int TOP_DEFAULT = 8;
+    static final int SIDE_DEFAULT = 16;
     static final int BOTTOM_DEFAULT = 0;
 
     private static int get(Context ctx, String key, int def) {
