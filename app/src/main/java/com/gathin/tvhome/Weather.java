@@ -106,6 +106,18 @@ final class Weather {
         return n + "\u00B0";
     }
 
+    /** How often the reading is fetched again, in minutes; chosen in Settings (SharedPreferences Config.SETTINGS_NAME). */
+    static final String REFRESH_KEY = "weather_refresh_min";
+    static final int[] REFRESH_MINUTES = {5, 15, 30, 60};
+    static final int REFRESH_DEFAULT = 30;
+
+    /** The saved interval when it is one of the offered values, else the default. */
+    static int refreshMinutes(Context ctx) {
+        int v = ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE).getInt(REFRESH_KEY, REFRESH_DEFAULT);
+        for (int m : REFRESH_MINUTES) if (m == v) return v;
+        return REFRESH_DEFAULT;
+    }
+
     /** A reading older than this is no longer shown: a stale temperature is worse than none. */
     static final long MAX_AGE_MS = 3L * 60 * 60 * 1000;
 

@@ -163,7 +163,7 @@
     <string name="wallpaper_source_wikimedia">Ảnh trong ngày của Wikimedia</string>
     <string name="wallpaper_source_picsum">Ảnh ngẫu nhiên (Picsum)</string>
     <string name="screensaver_state">Bảo vệ màn hình: chọn GRAPE2TV</string>
-    <string name="screensaver_hint">Hãy chọn GRAPE2TV trong cài đặt Bảo vệ màn hình của TV, hoặc chạy: adb shell settings put secure screensaver_components com.grape2tv.home/com.gathin.tvhome.GrapeDream</string>
+    <string name="screensaver_hint">Hãy chọn GRAPE2TV trong cài đặt Bảo vệ màn hình của TV. Nếu TV không có màn hình này, chạy một lần: adb shell pm grant com.grape2tv.home android.permission.WRITE_SECURE_SETTINGS, rồi bấm lại dòng này.</string>
     <string name="calendar_state">Lịch tháng: %1$s</string>
     <!-- Địa điểm thời tiết do người dùng chọn trên TV (Cài đặt > Địa điểm thời tiết). -->
     <string name="weather_place_state">Địa điểm thời tiết: %1$s</string>
@@ -243,4 +243,8 @@
     <string name="dock_dim_state">Tự mờ dock khi không dùng: %1$s</string>
     <string name="dock_dim_seconds">sau %1$d giây</string>
     <string name="uninstall_warning">⚠ Nguy hiểm khi gỡ cài đặt: nếu GRAPE2TV là launcher duy nhất, gỡ bỏ có thể khiến TV bị màn hình đen và không quay lại được. Trước khi gỡ, hãy chắc chắn đã cài một launcher khác thay thế, hoặc đã bật launcher mặc định của TV.</string>
+    <string name="screensaver_set">GRAPE2TV đã được đặt làm bảo vệ màn hình.</string>
+    <string name="weather_refresh_state">Cập nhật thời tiết mỗi: %1$s</string>
+    <string name="weather_refresh_minutes">%1$d phút</string>
+    <string name="weather_refresh_hour">1 giờ</string>
 </resources>

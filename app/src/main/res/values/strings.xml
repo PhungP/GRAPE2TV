@@ -195,7 +195,7 @@
     <string name="wallpaper_source_wikimedia">Wikimedia picture of the day</string>
     <string name="wallpaper_source_picsum">Random photo (Picsum)</string>
     <string name="screensaver_state">Screensaver: choose GRAPE2TV</string>
-    <string name="screensaver_hint">Pick GRAPE2TV in the TV\'s Screen saver settings, or run: adb shell settings put secure screensaver_components com.grape2tv.home/com.gathin.tvhome.GrapeDream</string>
+    <string name="screensaver_hint">Pick GRAPE2TV in the TV\'s Screen saver settings. If your TV has no such screen, run once: adb shell pm grant com.grape2tv.home android.permission.WRITE_SECURE_SETTINGS, then press this row again.</string>
     <string name="calendar_state">Month calendar: %1$s</string>
     <!-- Weather location picked on the TV (Settings > Weather location). -->
     <string name="weather_place_state">Weather location: %1$s</string>
@@ -277,4 +277,8 @@
     <string name="dock_dim_state">Dim the dock when idle: %1$s</string>
     <string name="dock_dim_seconds">after %1$d s</string>
     <string name="uninstall_warning">⚠ Danger when uninstalling: if GRAPE2TV is your only launcher, removing it can leave the TV on a black screen with no way back. Before uninstalling, make sure another launcher is installed, or that the TV\'s own default launcher is turned on.</string>
+    <string name="screensaver_set">GRAPE2TV is now the screensaver.</string>
+    <string name="weather_refresh_state">Weather update every: %1$s</string>
+    <string name="weather_refresh_minutes">%1$d min</string>
+    <string name="weather_refresh_hour">1 hour</string>
 </resources>

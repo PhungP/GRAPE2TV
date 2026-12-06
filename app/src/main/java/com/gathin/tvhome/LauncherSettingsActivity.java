@@ -188,8 +188,10 @@ public final class LauncherSettingsActivity extends Activity {
             try {
                 startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS));
             } catch (ActivityNotFoundException | SecurityException e) {
-                // Many TVs hide the screensaver page: say how to pick it from a computer.
-                Toast.makeText(this, R.string.screensaver_hint, Toast.LENGTH_LONG).show();
+                // Many TVs hide the screensaver page (older Sony Bravia). With WRITE_SECURE_SETTINGS, granted once over
+                // adb, the launcher picks its own screensaver; without it, say how to do it from a computer.
+                if (selectOwnScreensaver()) Toast.makeText(this, R.string.screensaver_set, Toast.LENGTH_LONG).show();
+                else Toast.makeText(this, R.string.screensaver_hint, Toast.LENGTH_LONG).show();
             }
         });
         wallpaperQualityChoice = findViewById(R.id.wallpaperQualityChoice);
@@ -281,6 +283,12 @@ public final class LauncherSettingsActivity extends Activity {
         });
         weatherPlaceChoice = findViewById(R.id.weatherPlaceChoice);
         weatherPlaceChoice.setOnClickListener(v -> showWeatherPlaceDialog(""));
+        findViewById(R.id.weatherRefreshChoice).setOnClickListener(v -> {
+            choices.edit().putInt(Weather.REFRESH_KEY,
+                    ScreenMargins.next(Weather.REFRESH_MINUTES, Weather.refreshMinutes(this))).apply();
+            changed();
+            refresh();
+        });
         nowPlayingChoice = findViewById(R.id.nowPlayingChoice);
         nowPlayingChoice.setOnClickListener(v -> {
             if (!NowPlaying.hasAccess(this)) {
@@ -378,6 +386,20 @@ public final class LauncherSettingsActivity extends Activity {
             case OnlineWallpaper.PICSUM: return getString(R.string.wallpaper_source_picsum);
             case OnlineWallpaper.CUSTOM: return getString(R.string.wallpaper_source_custom);
             default: return getString(R.string.wallpaper_source_off);
+        }
+    }
+
+    /** Makes GrapeDream the system screensaver (and switches screensavers on); false without WRITE_SECURE_SETTINGS. */
+    private boolean selectOwnScreensaver() {
+        if (checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        try {
+            android.content.ContentResolver cr = getContentResolver();
+            String dream = new android.content.ComponentName(this, GrapeDream.class).flattenToString();
+            return Settings.Secure.putString(cr, "screensaver_components", dream)
+                    && Settings.Secure.putInt(cr, "screensaver_enabled", 1);
+        } catch (SecurityException e) {
+            return false;
         }
     }
 
@@ -792,6 +814,9 @@ public final class LauncherSettingsActivity extends Activity {
                 getString(Weather.enabled(this) ? R.string.on : R.string.off)));
         weatherPlaceChoice.setText(getString(R.string.weather_place_state, Weather.hasPicked(this)
                 ? Weather.pickedName(this) : getString(R.string.weather_place_automatic)));
+        ((TextView) findViewById(R.id.weatherRefreshChoice)).setText(getString(R.string.weather_refresh_state,
+                Weather.refreshMinutes(this) >= 60 ? getString(R.string.weather_refresh_hour)
+                        : getString(R.string.weather_refresh_minutes, Weather.refreshMinutes(this))));
         nowPlayingChoice.setText(getString(R.string.np_access_state, getString(!NowPlaying.hasAccess(this)
                 ? R.string.np_access_off : NowPlaying.enabled(this) ? R.string.on : R.string.off)));
         onlineWallpaperChoice.setText(getString(R.string.wallpaper_source_state, wallpaperLabel(OnlineWallpaper.chosen(this))));

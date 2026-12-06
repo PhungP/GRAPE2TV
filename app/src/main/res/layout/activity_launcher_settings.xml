@@ -97,6 +97,7 @@
         <LinearLayout android:id="@+id/grpWidgets" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="2dp">
         <TextView android:id="@+id/weatherChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/weatherPlaceChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        <TextView android:id="@+id/weatherRefreshChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView android:id="@+id/nowPlayingChoice" style="@style/SettingsRow" android:layout_marginTop="4dp" />
         <TextView style="@style/SettingsLabel" android:text="@string/dream_name" />
         <LinearLayout style="@style/SettingsSegments">

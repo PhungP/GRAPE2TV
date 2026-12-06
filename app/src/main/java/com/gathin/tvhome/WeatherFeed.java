@@ -45,7 +45,6 @@ final class WeatherFeed {
 
     private static final String TAG = "TvHomeWeather";
     private static final String PREFS = "weather_cache";
-    private static final long REFRESH_MS = 30L * 60 * 1000;
     private static final long RETRY_MS = 5L * 60 * 1000;
     private static final long PLACE_KEEP_MS = 24L * 60 * 60 * 1000;
     private static final int TIMEOUT_MS = 8000;
@@ -116,15 +115,20 @@ final class WeatherFeed {
         return found;
     }
 
-    /** Shows the kept reading now, and refreshes it when it is older than 30 minutes. */
+    private long refreshMs() {
+        return Weather.refreshMinutes(app) * 60L * 1000;
+    }
+
+    /** Shows the kept reading now, and refreshes it when it is older than the chosen interval. */
     void start() {
         running = true;
         Weather cached = cached();
         if (cached != null) listener.onWeather(cached);
         long age = cached == null ? Long.MAX_VALUE : System.currentTimeMillis() - cached.time;
         main.removeCallbacks(tick);
-        if (age >= REFRESH_MS || age < 0) fetch();
-        else main.postDelayed(tick, REFRESH_MS - age);
+        long every = refreshMs();
+        if (age >= every || age < 0) fetch();
+        else main.postDelayed(tick, every - age);
     }
 
     void stop() {
@@ -150,7 +154,7 @@ final class WeatherFeed {
                 }
                 if (running) {
                     main.removeCallbacks(tick);
-                    main.postDelayed(tick, w != null ? REFRESH_MS : RETRY_MS);
+                    main.postDelayed(tick, w != null ? refreshMs() : Math.min(RETRY_MS, refreshMs()));
                 }
             });
         }, "tvhome-weather");
