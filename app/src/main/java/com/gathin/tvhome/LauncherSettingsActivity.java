@@ -285,11 +285,14 @@ public final class LauncherSettingsActivity extends Activity {
         nowPlayingChoice.setOnClickListener(v -> {
             if (!NowPlaying.hasAccess(this)) {
                 // The access is a system grant: take the owner to where it is given, or say how to give it.
-                try {
-                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-                } catch (ActivityNotFoundException | SecurityException e) {
-                    Toast.makeText(this, R.string.np_access_hint, Toast.LENGTH_LONG).show();
+                if (NowPlaying.grantAccess(this)) {
+                    // This launcher could give itself the access: switch it on straight away.
+                    choices.edit().putBoolean(NowPlaying.KEY, true).apply();
+                    changed();
+                    refresh();
+                    return;
                 }
+                if (!openNotificationAccess()) Toast.makeText(this, R.string.np_access_hint, Toast.LENGTH_LONG).show();
                 return;
             }
             choices.edit().putBoolean(NowPlaying.KEY, !NowPlaying.enabled(this)).apply();
@@ -376,6 +379,32 @@ public final class LauncherSettingsActivity extends Activity {
             case OnlineWallpaper.CUSTOM: return getString(R.string.wallpaper_source_custom);
             default: return getString(R.string.wallpaper_source_off);
         }
+    }
+
+    /**
+     * Opens the system's notification-access screen. Some TV firmware (older Sony Bravia, for one) hides the standard
+     * action, so the settings app's own screens are tried by name too; true when one of them opened.
+     */
+    private boolean openNotificationAccess() {
+        Intent[] tries = {
+                new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
+                new Intent().setComponent(new android.content.ComponentName("com.android.settings",
+                        "com.android.settings.Settings$NotificationAccessSettingsActivity")),
+                new Intent().setComponent(new android.content.ComponentName("com.android.settings",
+                        "com.android.settings.Settings$NotificationListenerSettingsActivity")),
+                new Intent().setComponent(new android.content.ComponentName("com.android.settings",
+                        "com.android.settings.SubSettings"))
+                        .putExtra(":settings:show_fragment", "com.android.settings.notification.NotificationAccessSettings"),
+        };
+        for (Intent intent : tries) {
+            try {
+                startActivity(intent);
+                return true;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                // Not on this firmware: try the next.
+            }
+        }
+        return false;
     }
 
     private void showOnlineWallpaperPicker() {

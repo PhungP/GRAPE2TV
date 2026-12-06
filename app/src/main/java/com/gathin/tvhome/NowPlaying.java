@@ -72,6 +72,25 @@ final class NowPlaying {
         return false;
     }
 
+    /**
+     * Grants this launcher's listener the access itself, for TVs whose settings have no notification-access screen
+     * (older Sony Bravia). Needs WRITE_SECURE_SETTINGS, which only adb can give (pm grant); true when access is now on.
+     */
+    static boolean grantAccess(Context context) {
+        if (hasAccess(context)) return true;
+        if (context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        try {
+            String flat = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
+            String mine = new ComponentName(context, GuardRevival.class).flattenToString();
+            String value = flat == null || flat.isEmpty() ? mine : flat + ":" + mine;
+            return Settings.Secure.putString(context.getContentResolver(), "enabled_notification_listeners", value)
+                    && hasAccess(context);
+        } catch (SecurityException e) {
+            return false;
+        }
+    }
+
     void start() {
         if (started) return;
         started = true;

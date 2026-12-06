@@ -173,7 +173,7 @@
     <string name="np_access_state">Now playing controls: %1$s</string>
     <string name="np_access_on">Ready</string>
     <string name="np_access_off">Needs notification access</string>
-    <string name="np_access_hint">Allow notification access for this launcher in the TV settings, or run: adb shell cmd notification allow_listener com.grape2tv.home/com.gathin.tvhome.GuardRevival</string>
+    <string name="np_access_hint">Allow notification access for this launcher in the TV settings. If your TV has no such screen, run once: adb shell pm grant com.grape2tv.home android.permission.WRITE_SECURE_SETTINGS, then press this row again.</string>
     <!-- Updates, wallpapers, screensaver, calendar, compact settings -->
     <string name="update_state">Update: %1$s</string>
     <string name="update_check">Check for updates (now %1$s)</string>

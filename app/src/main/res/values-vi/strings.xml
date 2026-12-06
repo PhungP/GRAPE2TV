@@ -141,7 +141,7 @@
     <string name="np_access_state">Điều khiển nhạc đang phát: %1$s</string>
     <string name="np_access_on">Sẵn sàng</string>
     <string name="np_access_off">Cần quyền truy cập thông báo</string>
-    <string name="np_access_hint">Hãy cấp quyền truy cập thông báo cho launcher trong cài đặt TV, hoặc chạy: adb shell cmd notification allow_listener com.grape2tv.home/com.gathin.tvhome.GuardRevival</string>
+    <string name="np_access_hint">Hãy cấp quyền truy cập thông báo cho launcher trong cài đặt TV. Nếu TV không có màn hình này, chạy một lần: adb shell pm grant com.grape2tv.home android.permission.WRITE_SECURE_SETTINGS, rồi bấm lại dòng này.</string>
     <!-- Cập nhật, hình nền, màn hình chờ, lịch, cài đặt gọn -->
     <string name="update_state">Cập nhật: %1$s</string>
     <string name="update_check">Kiểm tra cập nhật (hiện là %1$s)</string>
