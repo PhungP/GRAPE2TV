@@ -14,6 +14,16 @@ Origin: the code in this repository was taken from the `launcher/` directory of 
 exact upstream commit was not recorded). The history of this repository starts at the first GRAPE2TV commit and
 does not include the upstream history, which is at the link above.
 
+## Screenshots
+
+![Home screen with the dock, clock and weather](docs/images/home.png)
+
+| Settings | Interface style |
+| --- | --- |
+| ![Launcher settings](docs/images/settings.png) | ![Interface style picker](docs/images/interface-style.png) |
+
+Taken on an emulator with demo apps.
+
 ## What this fork adds
 
 - **Local weather** in the top bar: icon, temperature, condition, city and the day's low and high. Data comes

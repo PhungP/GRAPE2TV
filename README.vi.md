@@ -8,6 +8,16 @@ Ngôn ngữ: [English](README.md) · Tiếng Việt
 GRAPE2TV là bản fork của [CleanYourTV](https://github.com/Gathin23/cleanyourtv) do Gathin phát triển (giấy phép
 MIT). Các script gỡ bloatware, theme và ghi chú thiết bị của dự án gốc không nằm trong repo này.
 
+## Hình ảnh minh hoạ
+
+![Màn hình chính với thanh dock, đồng hồ và thời tiết](docs/images/home.png)
+
+| Cài đặt | Kiểu giao diện |
+| --- | --- |
+| ![Cài đặt launcher](docs/images/settings.png) | ![Chọn kiểu giao diện](docs/images/interface-style.png) |
+
+Ảnh chụp trên máy ảo với một số app mẫu.
+
 ## Bản fork này thêm gì
 
 - **Thời tiết địa phương** trên thanh trên cùng: biểu tượng, nhiệt độ, tình trạng, thành phố và nhiệt độ thấp/cao
