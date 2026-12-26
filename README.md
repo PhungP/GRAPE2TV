@@ -22,6 +22,10 @@ does not include the upstream history, which is at the link above.
 | --- | --- |
 | ![Launcher settings](docs/images/settings.png) | ![Interface style picker](docs/images/interface-style.png) |
 
+| Parental control | Lock screen |
+| --- | --- |
+| ![Parental control settings](docs/images/parental.png) | ![Lock screen when the time is used up](docs/images/parental-lock.png) |
+
 Taken on an emulator with demo apps.
 
 ## What this fork adds
@@ -42,6 +46,12 @@ Taken on an emulator with demo apps.
   send one from your phone by scanning a QR code (the TV runs a small upload page on your Wi-Fi only while that dialog is open).
 - **Compact grouped settings**: Launcher settings hangs under the gear at the top right, in five collapsible groups,
   with an About page (project link, credits: art direction and main sponsor Ngọc Nho).
+- **Parental control** (Launcher settings > System): a 4-digit PIN, a daily number of minutes shared by the apps you
+  pick (YouTube is preselected), allowed hours, a lock screen when the time is up, a PIN for the TV's settings, and
+  "Block uninstalling" so the launcher cannot be removed. It needs
+  `adb shell pm grant com.grape2tv.home android.permission.WRITE_SECURE_SETTINGS` once; on a TV with no screen for
+  device administrators also run
+  `adb shell dpm set-active-admin com.grape2tv.home/com.gathin.tvhome.ParentalAdmin`.
 - **Screensaver** with the day's wallpaper and a clock that moves around the screen.
 - **Updates from GitHub**: "Check for updates" in Launcher settings installs the latest release of this repository.
 - Launcher settings is a compact Liquid Glass card over a blurred snapshot of Home; the Settings button is a gear.

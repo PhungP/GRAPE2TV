@@ -272,6 +272,47 @@
             </intent-filter>
         </receiver>
 
+        <!-- Parental control: the settings behind a PIN, the lock screen, and the service that learns which app is
+             in front. The launcher switches the service on itself when it holds WRITE_SECURE_SETTINGS. -->
+        <activity
+            android:name=".ParentalActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.TvHome" />
+        <activity
+            android:name=".ParentalLockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:taskAffinity="com.gathin.tvhome.parental"
+            android:theme="@style/Theme.TvHome" />
+        <receiver
+            android:name=".ParentalAdmin"
+            android:exported="true"
+            android:label="@string/parental_service_name"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/parental_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".ParentalService"
+            android:exported="false"
+            android:label="@string/parental_service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/parental_service" />
+        </service>
+
         <service
             android:name=".InputKeyService"
             android:exported="false"

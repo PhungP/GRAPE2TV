@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0A0F1F"
+    android:fillViewport="true"
+    android:focusable="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/lockTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFFFF"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/lockMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/parental_enter_pin"
+            android:textColor="#FFACB8C1"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/lockPad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:id="@+id/lockAdd"
+            android:layout_width="360dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView android:id="@+id/add15" style="@style/SettingsRow" />
+            <TextView android:id="@+id/add30" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/add60" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/lockHome"
+            style="@style/SettingsRow"
+            android:layout_width="240dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/parental_go_home" />
+    </LinearLayout>
+</ScrollView>

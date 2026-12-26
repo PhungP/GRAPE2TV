@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0A0F1F"
+    android:fillViewport="true"
+    android:focusable="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/parental_title"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/parentalPrompt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#FFACB8C1"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/parentalPad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:id="@+id/parentalRows"
+            android:layout_width="460dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView android:id="@+id/parentalOn" style="@style/SettingsRow" />
+            <TextView android:id="@+id/parentalDaily" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalFrom" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalTo" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalApps" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalLockSettings" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalUninstall" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalReset" style="@style/SettingsRow" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/parentalPin" style="@style/SettingsRow" android:layout_marginTop="4dp" android:text="@string/parental_change_pin" />
+            <TextView android:id="@+id/parentalStatus" style="@style/SettingsHint" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

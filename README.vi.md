@@ -16,6 +16,10 @@ MIT). Các script gỡ bloatware, theme và ghi chú thiết bị của dự án
 | --- | --- |
 | ![Cài đặt launcher](docs/images/settings.png) | ![Chọn kiểu giao diện](docs/images/interface-style.png) |
 
+| Kiểm soát của phụ huynh | Màn khóa |
+| --- | --- |
+| ![Cài đặt kiểm soát của phụ huynh](docs/images/parental-vi.png) | ![Màn khóa khi hết thời gian xem](docs/images/parental-lock-vi.png) |
+
 Ảnh chụp trên máy ảo với một số app mẫu.
 
 ## Bản fork này thêm gì
@@ -32,6 +36,12 @@ MIT). Các script gỡ bloatware, theme và ghi chú thiết bị của dự án
 - **Lịch tháng** dưới đồng hồ (tắt được trong Cài đặt launcher).
 - **Hình nền online** từ nguồn miễn phí không cần khoá: ảnh trong ngày của Bing, của Wikimedia hoặc ảnh ngẫu nhiên
   Lorem Picsum. Tải tối đa một lần mỗi ngày.
+- **Kiểm soát của phụ huynh** (Cài đặt launcher > Hệ thống): PIN 4 chữ số, số phút mỗi ngày dùng chung cho các app
+  bạn chọn (YouTube được chọn sẵn), khung giờ được xem, màn khóa khi hết giờ, hỏi PIN khi vào Cài đặt TV và mục
+  "Chống gỡ" để không ai gỡ được launcher. Cần chạy một lần
+  `adb shell pm grant com.grape2tv.home android.permission.WRITE_SECURE_SETTINGS`; TV không có màn hình cấp quyền
+  quản trị thiết bị thì chạy thêm
+  `adb shell dpm set-active-admin com.grape2tv.home/com.gathin.tvhome.ParentalAdmin`.
 - **Bảo vệ màn hình** với hình nền trong ngày và đồng hồ di chuyển quanh màn hình.
 - **Cập nhật từ GitHub**: "Kiểm tra cập nhật" trong Cài đặt launcher cài bản phát hành mới nhất của repo này.
 - Cài đặt launcher là thẻ Liquid Glass gọn trên nền Home đã làm mờ; nút Settings là biểu tượng bánh răng.

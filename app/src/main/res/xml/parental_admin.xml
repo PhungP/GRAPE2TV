@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ParentalAdmin asks for no policy: being an administrator is what stops the uninstall. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

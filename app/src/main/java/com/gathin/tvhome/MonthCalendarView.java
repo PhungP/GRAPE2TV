@@ -95,6 +95,7 @@ public class MonthCalendarView extends View {
             return calendarDay == Calendar.SUNDAY ? "CN" : "T" + (calendarDay);
         }
         Calendar c = Calendar.getInstance(locale);
+        c.set(Calendar.DAY_OF_WEEK, calendarDay);
         String s = c.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, locale);
         if (s == null || s.isEmpty()) s = "?";
         return s.length() > 2 ? s.substring(0, 2) : s;
